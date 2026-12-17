@@ -135,7 +135,7 @@ export default function DesignDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
+      <div className="bg-gradient-to-br from-background via-background to-primary/5">
         <div className="container mx-auto px-4 py-8">
           <Card className="max-w-4xl mx-auto">
             <CardContent className="flex items-center justify-center py-12">
@@ -149,7 +149,7 @@ export default function DesignDetailPage() {
 
   if (error || !design) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
+      <div className="bg-gradient-to-br from-background via-background to-primary/5">
         <div className="container mx-auto px-4 py-8">
           <Card className="max-w-4xl mx-auto">
             <CardContent className="text-center py-12">
@@ -174,7 +174,7 @@ export default function DesignDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
+    <div className="bg-gradient-to-br from-background via-background to-primary/5">
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-6xl mx-auto">
           {/* Header */}

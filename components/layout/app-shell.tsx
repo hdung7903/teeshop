@@ -16,11 +16,11 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   // For regular pages, render with header and footer
   return (
-    <>
+    <div className="flex min-h-screen flex-col">
       <Header />
-      <main className="min-h-screen bg-background">{children}</main>
+      <main className="flex-1 bg-background">{children}</main>
       <Footer />
-    </>
+    </div>
   )
 }
 
