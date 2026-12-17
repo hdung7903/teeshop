@@ -486,7 +486,7 @@ export default function Page() {
                               ) : (
                                 <div className="space-y-2">
                                   <p className="text-sm text-muted-foreground">Nhấn để upload ảnh sản phẩm</p>
-                                  <p className="text-xs text-muted-foreground">JPG, PNG, GIF tối đa 10MB</p>
+                                  <p className="text-xs text-muted-foreground">JPG, PNG, GIF tối đa 4MB</p>
                                 </div>
                               )}
                             </label>
@@ -669,7 +669,7 @@ export default function Page() {
                                                   Nhấn để upload ảnh {option.name === "COLOR" ? "màu sắc" : option.name === "SIZE" ? "kích thước" : option.name}
                                                 </p>
                                                 <p className="text-xs text-muted-foreground">
-                                                  JPG, PNG, GIF tối đa 10MB
+                                                  JPG, PNG, GIF tối đa 4MB
                                                 </p>
                                               </div>
                                             )}
@@ -701,7 +701,7 @@ export default function Page() {
                <CardHeader>
                  <CardTitle>Biến thể sản phẩm (Xem trước)</CardTitle>
                  <CardDescription>
-                   Các biến thể sẽ được tạo tự động bởi backend dựa trên màu sắc và kích thước đã chọn. 
+                   Các biến thể sẽ được tạo tự động dựa trên màu sắc và kích thước đã chọn. 
                    {variants.length > 0 && ` Hiện có ${variants.length} biến thể dự kiến.`}
                  </CardDescription>
                </CardHeader>

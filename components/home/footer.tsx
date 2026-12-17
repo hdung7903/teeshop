@@ -30,7 +30,7 @@ export function Footer() {
             <span className="text-xl font-bold text-foreground">TEECRAFT</span>
             </div>
             <p className="text-muted-foreground leading-relaxed">
-              {"Cách mạng hóa thời trang với công nghệ TEECRAFT. Tạo ra những thiết kế trang phục độc đáo và cá nhân hóa từ bất kỳ hình ảnh nào."}
+              {"Quần áo mặc hằng ngày cho nam nữ và dịch vụ in áo thun theo yêu cầu từ 1 chiếc."}
             </p>
             <div className="flex space-x-4">
               <Button variant="ghost" size="icon" asChild>
@@ -56,7 +56,7 @@ export function Footer() {
             <ul className="space-y-2 text-muted-foreground">
               <li>
                 <a href="/design" className="hover:text-primary transition-colors">
-                  {"Công Cụ Thiết Kế"}
+                  {"In Áo Theo Yêu Cầu"}
                 </a>
               </li>
               <li>
@@ -64,11 +64,6 @@ export function Footer() {
                   {"Danh Mục Sản Phẩm"}
                 </a>
               </li>
-              {/* <li>
-                <a href="/packages" className="hover:text-primary transition-colors">
-                  {"Gói Token"}
-                </a>
-              </li> */}
               <li>
                 <a href="/cart" className="hover:text-primary transition-colors">
                   {"Giỏ Hàng"}
@@ -131,7 +126,7 @@ export function Footer() {
         </div>
 
         <div className="border-t border-border mt-12 pt-8 text-center text-muted-foreground">
-          <p>{"© 2025 Bản quyền thuộc về TEECRAFT. Tất cả quyền được bảo lưu."}</p>
+          <p>{`© ${new Date().getFullYear()} Bản quyền thuộc về TEECRAFT.`}</p>
           <p className="text-sm mt-2">{"Design by hdung7903"}</p>
         </div>
       </div>

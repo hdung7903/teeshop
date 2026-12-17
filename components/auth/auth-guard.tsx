@@ -1,59 +1,32 @@
-'use client'
+"use client"
 
-import { useEffect, useRef } from 'react'
-import { useRouter } from 'next/navigation'
-import { useSelector } from 'react-redux'
-import { RootState } from '@/redux'
-import { Loader2 } from 'lucide-react'
-
-interface AuthGuardProps {
-  children: React.ReactNode
-}
+import { useEffect } from "react"
+import { useRouter } from "next/navigation"
+import { Loader2 } from "lucide-react"
+import { loginUrl } from "@/lib/safe-next"
+import { useAppSelector } from "@/redux/hooks"
 
 /**
- * AuthGuard - Bảo vệ các route yêu cầu đăng nhập
- * Redirect về /auth/login nếu chưa đăng nhập
+ * Chuyển khách chưa đăng nhập về trang login (và người không phải admin về /unauthorized).
+ * Đây chỉ là phần giao diện; quyền truy cập dữ liệu do API kiểm tra.
  */
-export function AuthGuard({ children }: AuthGuardProps) {
+export function AuthGuard({ children, admin = false }: { children: React.ReactNode; admin?: boolean }) {
   const router = useRouter()
-  const { user, isAuthenticated, isLoading, isBootstrapping } = useSelector((state: RootState) => state.auth)
-  const hasRedirected = useRef(false)
+  const { user, isBootstrapping } = useAppSelector((state) => state.auth)
+  const allowed = !!user && (!admin || user.roles.includes("Administrator"))
 
   useEffect(() => {
-    // Nếu đang loading hoặc đang bootstrap (khởi tạo auth trên client), chờ
-    if (isLoading || isBootstrapping) {
-      return
-    }
+    if (isBootstrapping || allowed) return
+    router.replace(user ? "/unauthorized" : loginUrl())
+  }, [isBootstrapping, allowed, user, router])
 
-    // Nếu đã redirect rồi thì không redirect nữa
-    if (hasRedirected.current) {
-      return
-    }
-
-    // Nếu chưa đăng nhập, chuyển về trang login
-    if (!isAuthenticated || !user) {
-      hasRedirected.current = true
-      router.push('/auth/login')
-      return
-    }
-  }, [user, isAuthenticated, isLoading, isBootstrapping, router])
-
-  // Hiển thị loading khi đang kiểm tra hoặc đang bootstrap
-  if (isLoading || isBootstrapping) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="flex flex-col items-center gap-4">
-          <Loader2 className="h-8 w-8 animate-spin" />
-          <p className="text-sm text-muted-foreground">Đang xác thực...</p>
-        </div>
+  if (allowed) return <>{children}</>
+  return (
+    <div className="flex items-center justify-center min-h-screen">
+      <div className="flex flex-col items-center gap-4">
+        <Loader2 className="h-8 w-8 animate-spin" />
+        <p className="text-sm text-muted-foreground">Đang xác thực...</p>
       </div>
-    )
-  }
-
-  // Nếu chưa đăng nhập, không hiển thị nội dung
-  if (!isAuthenticated || !user) {
-    return null
-  }
-
-  return <>{children}</>
+    </div>
+  )
 }

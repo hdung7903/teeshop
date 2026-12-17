@@ -246,13 +246,7 @@ export default function SavedDesignsPage() {
                   <Card key={design.id} className="overflow-hidden hover:shadow-lg transition-shadow">
                     <Link href={`/account/designs/${design.id}`}>
                       <div className="aspect-square relative bg-muted cursor-pointer">
-                        {design.icons.length > 0 ? (
-                          <img
-                            src={design.icons[0].imageUrl}
-                            alt={design.name}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : design.templates.length > 0 ? (
+                        {design.templates.length > 0 ? (
                           <img
                             src={design.templates[0].designImageUrl}
                             alt={design.name}

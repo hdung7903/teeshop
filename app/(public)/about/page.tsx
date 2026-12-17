@@ -7,8 +7,8 @@ import Image from "next/image"
 
 export const metadata: Metadata = {
   title: "Về Chúng Tôi - TEECRAFT",
-  description: "TEECRAFT là startup sáng tạo chuyên về trang phục tùy chỉnh bằng AI, mang đến nền tảng độc đáo để khách hàng cá nhân hóa áo thun và sản phẩm thời trang trực tiếp trên website.",
-  keywords: "TEECRAFT, thời trang tùy chỉnh, AI, áo thun cá nhân hóa, thiết kế thời trang, startup Việt Nam",
+  description: "TEECRAFT là cửa hàng thời trang trực tuyến với quần áo mặc hằng ngày cho nam nữ và dịch vụ in áo thun theo yêu cầu từ 1 chiếc.",
+  keywords: "TEECRAFT, thời trang, quần áo, in áo thun, in áo theo yêu cầu, cửa hàng quần áo Việt Nam",
 }
 
 export default function AboutPage() {
@@ -33,7 +33,7 @@ export default function AboutPage() {
           </h1>
           
           <p className="text-xl text-gray-700 max-w-3xl mx-auto mb-8 leading-relaxed">
-            TEECRAFT là startup chuyên về trang phục tùy chỉnh bằng AI, cung cấp nền tảng để khách hàng cá nhân hóa áo thun và sản phẩm thời trang ngay trên website. Kết hợp công nghệ AI với trải nghiệm thương mại điện tử hiện đại, chúng tôi giúp bạn thể hiện phong cách một cách dễ dàng, thú vị và khác biệt.
+            TEECRAFT bán quần áo mặc hằng ngày cho nam và nữ, đồng thời nhận in áo thun theo hình của bạn, đặt từ 1 chiếc.
           </p>
           
           {/* Hero Image */}
@@ -42,7 +42,7 @@ export default function AboutPage() {
               <div className="absolute inset-0 bg-gradient-to-br from-green-500/20 to-yellow-400/20 rounded-xl group-hover:scale-105 transition-transform duration-300"></div>
               <Image
                 src="/about_1.png"
-                alt="Thiết kế áo thun tùy chỉnh với AI"
+                alt="Áo thun in theo yêu cầu của TEECRAFT"
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover object-bottom rounded-xl shadow-2xl"
@@ -51,8 +51,8 @@ export default function AboutPage() {
             <div className="relative w-full aspect-[3/2] group">
               <div className="absolute inset-0 bg-gradient-to-br from-yellow-400/20 to-green-500/20 rounded-xl group-hover:scale-105 transition-transform duration-300"></div>
               <Image
-                src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80"
-                alt="Cá nhân hóa thời trang hiện đại"
+                src="/products/hoodie-xam.jpg"
+                alt="Áo hoodie nỉ bông của TEECRAFT"
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover rounded-xl shadow-2xl"
@@ -68,9 +68,9 @@ export default function AboutPage() {
           <Card className="border-2 border-green-100 shadow-xl bg-gradient-to-br from-white to-green-50/30">
             <CardContent className="pt-8">
               <p className="text-lg text-gray-800 leading-relaxed">
-                Ra đời trong thời đại cá nhân hóa và chuyển đổi số, TEECRAFT thấu hiểu nhu cầu thể hiện bản sắc qua trang phục. Nền tảng của chúng tôi cho phép bạn tải ảnh, chọn kiểu dáng, tinh chỉnh chi tiết và tạo nên thiết kế độc nhất chỉ trong vài thao tác. Bên cạnh đó, kho thiết kế có sẵn do đội ngũ sáng tạo xây dựng giúp bạn lựa chọn nhanh chóng khi cần sự tiện lợi.
+                Chúng tôi chọn những món đồ dễ mặc, dễ phối và bền: áo thun, sơ mi, quần jeans, áo khoác, đầm và phụ kiện. Mỗi sản phẩm đều ghi rõ chất liệu, kích thước và số lượng còn trong kho để bạn yên tâm khi đặt hàng.
                 <br /><br />
-                Không chỉ là sản phẩm, chúng tôi mang đến trải nghiệm truyền cảm hứng. Mỗi chiếc áo được đầu tư tỉ mỉ từ chất liệu vải, phom dáng đến công nghệ in, đảm bảo bền bỉ, thoải mái và sắc nét. TEECRAFT kết nối AI với thời trang hiện đại, biến trang phục thành lời tuyên ngôn cá tính của bạn.
+                Muốn một chiếc áo của riêng mình? Bạn có thể tải hình lên, đặt vào mặt trước hoặc mặt sau áo, xem trước ngay trên màn hình rồi đặt in. Kho hình có sẵn của chúng tôi cũng giúp bạn bắt đầu nhanh hơn.
               </p>
             </CardContent>
           </Card>
@@ -94,7 +94,7 @@ export default function AboutPage() {
               </CardHeader>
               <CardContent>
                 <p className="text-gray-700 leading-relaxed">
-                  Đổi mới trải nghiệm thời trang bằng AI và công cụ thiết kế trực quan, giúp mọi người dễ dàng sáng tạo sản phẩm mang dấu ấn riêng, với tiêu chuẩn chất lượng cao từ vật liệu tới quy trình sản xuất.
+                  Giúp mọi người mua được quần áo tốt với giá hợp lý, và dễ dàng có một chiếc áo mang dấu ấn riêng mà không cần đặt số lượng lớn.
                 </p>
               </CardContent>
             </Card>
@@ -112,7 +112,7 @@ export default function AboutPage() {
               </CardHeader>
               <CardContent>
                 <p className="text-gray-700 leading-relaxed">
-                  Trở thành nền tảng tiên phong về thiết kế trang phục cá nhân hóa bằng AI tại Việt Nam, mở rộng ra khu vực, xây dựng cộng đồng sáng tạo nơi khách hàng là nhà thiết kế thực thụ.
+                  Trở thành cửa hàng quần áo trực tuyến được khách hàng Việt Nam tin tưởng quay lại, và là lựa chọn đầu tiên khi cần in áo cho cá nhân, nhóm bạn hay lớp học.
                 </p>
               </CardContent>
             </Card>
@@ -130,9 +130,9 @@ export default function AboutPage() {
               </CardHeader>
               <CardContent>
                 <p className="text-gray-700 leading-relaxed">
-                  - Ngắn hạn (2025–2026): Hoàn thiện nền tảng AI, mở rộng thư viện thiết kế, tăng nhận diện thương hiệu.
-                  <br />- Trung hạn (2027–2029): Xây dựng cộng đồng sáng tạo, mở rộng đối tác thời trang & logistics, thử nghiệm thị trường quốc tế.
-                  <br />- Dài hạn (2030–2035): Dẫn đầu khu vực về thời trang cá nhân hóa bằng AI, đa dạng hóa dòng sản phẩm bền vững.
+                  - Nhiều mẫu mã hơn, đủ size cho nhiều dáng người.
+                  <br />- Giao hàng nhanh hơn, đổi trả đơn giản hơn.
+                  <br />- Ưu tiên chất liệu bền và thân thiện với môi trường.
                 </p>
               </CardContent>
             </Card>

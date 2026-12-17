@@ -3,12 +3,11 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { LayoutDashboard, Package, Tags, ShoppingCart, Users, TicketPercent, Settings, Image as ImageIcon, DollarSign } from "lucide-react";
+import { LayoutDashboard, Package, Tags, ShoppingCart, Users, TicketPercent, Image as ImageIcon, DollarSign } from "lucide-react";
 
 import { NavAdmin } from "@/components/admin/nav-admin";
 import { NavUser } from "@/components/admin/nav-user";
 import { useAppSelector } from "@/redux/hooks";
-// TeamSwitcher removed from header; re-add if needed
 import {
   Sidebar,
   SidebarContent,
@@ -86,19 +85,9 @@ export function AdminSidebar({
         icon: DollarSign,
       },
       {
-        title: "Quản lý ảnh",
+        title: "Kho hình in",
         url: "/admin/images",
         icon: ImageIcon,
-      },
-      // {
-      //   title: "Quản lý thanh toán",
-      //   url: "/admin/packages",
-      //   icon: ShoppingCart,
-      // },
-      {
-        title: "Cài đặt API",
-        url: "/admin/api-settings",
-        icon: Settings,
       },
     ],
   };

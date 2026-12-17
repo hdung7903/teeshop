@@ -9,126 +9,49 @@ import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Checkbox } from "@/components/ui/checkbox"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Eye, EyeOff, Loader2 } from "lucide-react"
 import { useAppDispatch, useAppSelector } from "@/redux/hooks"
-import { loginUser, clearError, fetchUserProfile } from "@/redux/authSlice"
+import { loginUser, clearError } from "@/redux/authSlice"
 
 const loginSchema = z.object({
-  email: z.string().email("Vui lòng nhập địa chỉ email hợp lệ"),
-  password: z.string().min(5, "Mật khẩu phải có ít nhất 5 ký tự"),
+  email: z.email("Vui lòng nhập địa chỉ email hợp lệ"),
+  password: z.string().min(1, "Vui lòng nhập mật khẩu"),
 })
 
 type LoginFormData = z.infer<typeof loginSchema>
 
 export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false)
-  const [loginAttempted, setLoginAttempted] = useState(false)
   const router = useRouter()
   const dispatch = useAppDispatch()
-  const authState = useAppSelector((state) => state.auth)
-  const { 
-    isLoading, 
-    error, 
-    isAuthenticated, 
-    tokens, 
-    user, 
-    lastErrorPayload,
-    isBootstrapping = true // Default to true to prevent premature redirects
-  } = authState
+  const { isLoading, error } = useAppSelector((state) => state.auth)
 
   const {
     register,
     handleSubmit,
     formState: { errors },
-    setValue,
-    watch,
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
   })
 
-  // Fetch profile once we have tokens after login attempt
-  useEffect(() => {
-    if (loginAttempted && tokens?.accessToken && !user) {
-      console.log('📥 Fetching user profile with token...')
-      dispatch(fetchUserProfile(tokens.accessToken))
-    }
-  }, [tokens?.accessToken, user, dispatch, loginAttempted])
-
-  // Điều hướng sau khi đăng nhập thành công
-  useEffect(() => {
-    // Only redirect after a login attempt, not on mount or during bootstrap
-    if (!loginAttempted) return
-    
-    // Don't redirect if still bootstrapping
-    if (isBootstrapping) return
-    
-    if (!isAuthenticated) return
-    if (!user) {
-      console.log('⏳ Authenticated but no user profile yet, waiting...')
-      return
-    }
-
-    console.log('🚀 Login successful, redirecting based on role:', user.roles)
-    if (Array.isArray(user.roles) && user.roles.includes('Administrator')) {
-      router.push('/admin/dashboard')
-    } else {
-      router.push('/')
-    }
-  }, [isAuthenticated, user, router, loginAttempted, isBootstrapping])
-
-  // Clear error when component mounts
   useEffect(() => {
     dispatch(clearError())
   }, [dispatch])
 
+  // Đăng nhập thành công thì app/auth/layout.tsx lo việc chuyển trang.
   const onSubmit = async (data: LoginFormData) => {
-    console.log('🔐 Login attempt started')
-    setLoginAttempted(true)
     const result = await dispatch(loginUser(data))
-    
-    // Kiểm tra nếu có lỗi ACCOUNT_EMAIL_NOT_VERIFIED
-    if (loginUser.rejected.match(result)) {
-      const errorPayload = result.payload as any
-      console.log('Login error payload:', errorPayload)
-      
-      // Kiểm tra cấu trúc lỗi từ API
-      if (errorPayload?.ACCOUNT_EMAIL_NOT_VERIFIED || 
-          (errorPayload?.errors && errorPayload.errors.ACCOUNT_EMAIL_NOT_VERIFIED)) {
-        // Clear error trước khi chuyển hướng
-        dispatch(clearError())
-        router.push(`/auth/verify?email=${encodeURIComponent(data.email)}`)
-        return
-      }
-    } else if (loginUser.fulfilled.match(result)) {
-      console.log('✅ Login fulfilled, tokens received:', result.payload)
+    if (loginUser.rejected.match(result) && result.payload?.ACCOUNT_EMAIL_NOT_VERIFIED) {
+      dispatch(clearError())
+      router.push(`/auth/verify?email=${encodeURIComponent(data.email)}`)
     }
   }
-
-  // Kiểm tra lỗi từ state sau khi login failed
-  useEffect(() => {
-    if (lastErrorPayload && !isLoading) {
-      console.log('Checking lastErrorPayload:', lastErrorPayload)
-      
-      // Kiểm tra cấu trúc lỗi từ API
-      if (lastErrorPayload?.ACCOUNT_EMAIL_NOT_VERIFIED || 
-          (lastErrorPayload?.errors && lastErrorPayload.errors.ACCOUNT_EMAIL_NOT_VERIFIED)) {
-        // Lấy email từ form data hiện tại
-        const formData = watch()
-        if (formData.email) {
-          // Clear error trước khi chuyển hướng
-          dispatch(clearError())
-          router.push(`/auth/verify?email=${encodeURIComponent(formData.email)}`)
-        }
-      }
-    }
-  }, [lastErrorPayload, isLoading, router, watch])
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <div className="flex justify-center">
-        <Image src="/branch.png" alt="AI Clothes" width={120} height={120} priority />
+        <Image src="/branch.png" alt="TEECRAFT" width={120} height={120} priority />
       </div>
       {error && (
         <Alert variant="destructive">

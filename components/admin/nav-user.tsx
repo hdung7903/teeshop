@@ -1,16 +1,10 @@
 "use client"
 
-import {
-  BadgeCheck,
-  Bell,
-  ChevronsUpDown,
-  CreditCard,
-  LogOut,
-  Sparkles,
-} from "lucide-react"
+import { ChevronsUpDown, LogOut } from "lucide-react"
+import { toast } from "sonner"
 import { useRouter } from "next/navigation"
 import { useAppDispatch } from "@/redux/hooks"
-import { logoutUser, logout } from "@/redux/authSlice"
+import { logoutUser } from "@/redux/authSlice"
 
 import {
   Avatar,
@@ -48,24 +42,9 @@ export function NavUser({
   const dispatch = useAppDispatch()
 
   const handleLogout = async () => {
-    try {
-      console.log('🔄 Starting logout from component...');
-      await dispatch(logoutUser()).unwrap()
-      console.log('✅ Logout successful, redirecting to login...');
-      router.push('/auth/login')
-    } catch (error) {
-      console.error('❌ Logout failed:', error);
-      console.error('❌ Error details:', {
-        message: error instanceof Error ? error.message : 'Unknown error',
-        stack: error instanceof Error ? error.stack : undefined,
-        errorObject: error
-      });
-      
-      // Even if logout fails on the server, clear local state and redirect
-      console.log('🔄 Clearing local auth state as fallback...');
-      dispatch(logout()); // This will clear the local state
-      router.push('/auth/login');
-    }
+    const result = await dispatch(logoutUser())
+    if (logoutUser.fulfilled.match(result)) router.push("/auth/login")
+    else toast.error("Không đăng xuất được, vui lòng thử lại")
   }
 
   return (

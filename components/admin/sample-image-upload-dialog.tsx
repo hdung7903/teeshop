@@ -37,8 +37,8 @@ export function SampleImageUploadDialog({ open, onOpenChange, onSuccess }: Sampl
       return false
     }
     
-    if (file.size > 10 * 1024 * 1024) {
-      toast.error(`File ${file.name} có kích thước quá lớn (tối đa 10MB)`)
+    if (file.size > 4 * 1024 * 1024) {
+      toast.error(`File ${file.name} có kích thước quá lớn (tối đa 4MB)`)
       return false
     }
     
@@ -161,7 +161,7 @@ export function SampleImageUploadDialog({ open, onOpenChange, onSuccess }: Sampl
             Tải ảnh mẫu lên hệ thống
           </DialogTitle>
           <DialogDescription>
-            Chọn một hoặc nhiều ảnh để tải lên. Hỗ trợ: JPG, PNG, GIF (tối đa 10MB/file)
+            Chọn một hoặc nhiều ảnh để tải lên. Hỗ trợ: JPG, PNG, GIF (tối đa 4MB/file)
           </DialogDescription>
         </DialogHeader>
 

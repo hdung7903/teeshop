@@ -1,126 +1,84 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
-import { getOrderById, getUserOrders, userConfirmOrderReceived, userCancelPendingOrder } from "@/services/orderServices"
+import { cancelOrder, confirmOrderReceived, getOrderById, getUserOrders } from "@/services/orderServices"
 import { createFeedback } from "@/services/feedbackServices"
-import type { GetOrderByIdResponse, GetOrdersResponse, OrderItemResponse } from "@/types/order"
+import { PaymentDialog } from "@/components/payment/payment-dialog"
+import { errorText } from "@/lib/api"
+import { getOrderStatusColor, getOrderStatusLabel, getPaymentStatusLabel } from "@/lib/order-status-utils"
+import type { OrderItemResponse, OrderResponse } from "@/types/order"
 import { formatCurrency } from "@/utils/format"
-import { useAppSelector, useAppDispatch } from "@/redux/hooks"
-import { useRouter } from "next/navigation"
+import { useAppDispatch } from "@/redux/hooks"
+import { useRouter, useSearchParams } from "next/navigation"
 import { addItemAsync } from "@/redux/cartSlice"
-import { ShoppingCart, Package, Star, CheckCircle, X } from "lucide-react"
+import { ShoppingCart, Package, Star, CheckCircle, CreditCard, X } from "lucide-react"
 import { toast } from "sonner"
 
 export default function OrdersPage() {
-  const isAuthenticated = useAppSelector((s) => s.auth.isAuthenticated)
   const dispatch = useAppDispatch()
   const router = useRouter()
-  const [isLoading, setIsLoading] = useState(false)
+  const payingId = useSearchParams().get("pay") // đơn vừa đặt và cần chuyển khoản
+  const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [orders, setOrders] = useState<GetOrdersResponse["items"]>([])
+  const [orders, setOrders] = useState<OrderResponse[]>([])
   const [pageNumber, setPageNumber] = useState(1)
-  const [pageSize] = useState(10)
   const [totalPages, setTotalPages] = useState(1)
 
   const [detailOpen, setDetailOpen] = useState(false)
   const [detailLoading, setDetailLoading] = useState(false)
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null)
-  const [orderDetail, setOrderDetail] = useState<GetOrderByIdResponse | null>(null)
+  const [orderDetail, setOrderDetail] = useState<OrderResponse | null>(null)
   const [addingToCart, setAddingToCart] = useState<{ [key: string]: boolean }>({})
-  
-  // Feedback dialog states
+  const [payingOrder, setPayingOrder] = useState<OrderResponse | null>(null)
+
   const [feedbackDialogOpen, setFeedbackDialogOpen] = useState(false)
   const [feedbackText, setFeedbackText] = useState("")
   const [rating, setRating] = useState(5)
   const [submittingFeedback, setSubmittingFeedback] = useState(false)
-  const [confirmingOrder, setConfirmingOrder] = useState(false)
-  const [cancellingOrder, setCancellingOrder] = useState(false)
+  const [busyOrderId, setBusyOrderId] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (!isAuthenticated) return
-    const load = async () => {
-      setIsLoading(true)
+  const loadOrders = useCallback(async () => {
+    const res = await getUserOrders({ pageNumber, pageSize: 10 })
+    if (res.success && res.data) {
+      setOrders(res.data.items)
+      setTotalPages(res.data.totalPages)
       setError(null)
-      try {
-        const res = await getUserOrders(pageNumber, pageSize)
-        if (!res.success || !res.data) throw new Error("Failed to fetch orders")
-        setOrders(res.data.items)
-        setTotalPages(res.data.totalPages)
-      } catch (e) {
-        const errorMessage = e instanceof Error ? e.message : "Unknown error"
-        if (errorMessage.includes('Authentication required') || errorMessage.includes('401')) {
-          setError("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.")
-          toast.error("Phiên đăng nhập hết hạn", {
-            description: "Đang chuyển đến trang đăng nhập..."
-          })
-          setTimeout(() => {
-            router.push('/auth/login?next=/account/orders')
-          }, 2000)
-        } else {
-          setError("Không thể tải danh sách đơn hàng.")
-          toast.error("Lỗi tải dữ liệu", {
-            description: errorMessage
-          })
-        }
-      } finally {
-        setIsLoading(false)
-      }
+    } else {
+      setError(errorText(res, "Không thể tải danh sách đơn hàng."))
     }
-    load()
-  }, [isAuthenticated, pageNumber, pageSize, router])
+    setIsLoading(false)
+  }, [pageNumber])
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      try {
-        router.push("/auth/login?next=/account/orders")
-      } catch {}
-    }
-  }, [isAuthenticated, router])
+    loadOrders()
+  }, [loadOrders])
+
+  useEffect(() => {
+    if (!payingId) return
+    getOrderById(payingId).then((res) => res.data?.payment && setPayingOrder(res.data))
+  }, [payingId])
+
+  const closePayment = () => {
+    setPayingOrder(null)
+    if (payingId) router.replace("/account/orders")
+    loadOrders()
+  }
 
   const openDetail = async (orderId: string) => {
     setSelectedOrderId(orderId)
     setDetailOpen(true)
     setDetailLoading(true)
-    setOrderDetail(null)
-    try {
-      const res = await getOrderById(orderId)
-      if (res.success && res.data) setOrderDetail(res.data)
-      else {
-        setOrderDetail(null)
-        toast.error("Không thể tải chi tiết đơn hàng")
-      }
-    } catch (e) {
-      const errorMessage = e instanceof Error ? e.message : "Unknown error"
-      if (errorMessage.includes('Authentication required') || errorMessage.includes('401')) {
-        setError("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.")
-        toast.error("Phiên đăng nhập hết hạn", {
-          description: "Đang chuyển đến trang đăng nhập..."
-        })
-        setTimeout(() => {
-          router.push('/auth/login?next=/account/orders')
-        }, 2000)
-      } else {
-        toast.error("Lỗi", {
-          description: errorMessage
-        })
-      }
-      setOrderDetail(null)
-    } finally {
-      setDetailLoading(false)
-    }
-  }
-
-  const openLatestDetail = async () => {
-    if (!orders || orders.length === 0) return
-    const latest = [...orders].sort((a, b) => new Date(b.orderDate).getTime() - new Date(a.orderDate).getTime())[0]
-    if (latest) await openDetail(latest.orderId)
+    const res = await getOrderById(orderId)
+    setOrderDetail(res.data ?? null)
+    if (!res.success) toast.error(errorText(res))
+    setDetailLoading(false)
   }
 
   const handleAddItemToCart = async (item: OrderItemResponse) => {
@@ -137,7 +95,7 @@ export default function OrdersPage() {
         description: `${item.name} x${item.quantity}`
       })
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Không thể thêm vào giỏ hàng"
+      const errorMessage = (error as { message?: string }).message ?? "Không thể thêm vào giỏ hàng"
       toast.error("Lỗi", {
         description: errorMessage
       })
@@ -185,81 +143,23 @@ export default function OrdersPage() {
     }
   }
 
-  const renderStatusBadge = (status: string) => {
-    const s = status.toLowerCase()
-    let variant: "default" | "secondary" | "destructive" | "outline" = "outline"
-    if (s.includes("pending") || s.includes("processing") || s.includes("chờ")) variant = "secondary"
-    if (s.includes("shipped")) variant = "default"
-    if (s.includes("completed") || s.includes("success") || s.includes("hoàn") || s.includes("confirm_received")) variant = "default"
-    if (s.includes("cancel") || s.includes("failed") || s.includes("hủy")) variant = "destructive"
-    return <Badge variant={variant}>{status}</Badge>
-  }
+  const renderStatusBadge = (order: OrderResponse) => (
+    <Badge variant="outline" className={getOrderStatusColor(order.status)}>
+      {order.payment ? "Chờ thanh toán" : getOrderStatusLabel(order.status)}
+    </Badge>
+  )
 
-  // Handle confirm order received (SHIPPED -> CONFIRM_RECEIVED)
-  const handleConfirmOrder = async (orderId: string) => {
-    setConfirmingOrder(true)
-    try {
-      const response = await userConfirmOrderReceived(orderId)
-      
-      if (response.success) {
-        toast.success("Đã xác nhận nhận hàng thành công!")
-        // Reload orders list
-        const res = await getUserOrders(pageNumber, pageSize)
-        if (res.success && res.data) {
-          setOrders(res.data.items)
-        }
-        // Reload detail if open
-        if (selectedOrderId === orderId && detailOpen) {
-          const detailRes = await getOrderById(orderId)
-          if (detailRes.success && detailRes.data) {
-            setOrderDetail(detailRes.data)
-          }
-        }
-      } else {
-        const errorMsg = response.errors 
-          ? Object.values(response.errors).flat().join(", ")
-          : "Không thể xác nhận đơn hàng"
-        toast.error(errorMsg)
-      }
-    } catch (error) {
-      console.error("Error confirming order:", error)
-      toast.error("Có lỗi xảy ra khi xác nhận đơn hàng")
-    } finally {
-      setConfirmingOrder(false)
-    }
+  const runAction = async (orderId: string, action: typeof cancelOrder, message: string) => {
+    setBusyOrderId(orderId)
+    const res = await action(orderId)
+    setBusyOrderId(null)
+    if (res.success) toast.success(message)
+    else toast.error(errorText(res))
+    loadOrders()
   }
-
-  // Handle cancel order (PENDING -> CANCELED) using action: 0
-  const handleCancelOrder = async (orderId: string) => {
-    setCancellingOrder(true)
-    try {
-      const response = await userCancelPendingOrder(orderId)
-      if (response.success) {
-        toast.success("Đã hủy đơn hàng thành công!")
-        // Reload orders list
-        const res = await getUserOrders(pageNumber, pageSize)
-        if (res.success && res.data) {
-          setOrders(res.data.items)
-        }
-        // Reload detail if open
-        if (selectedOrderId === orderId && detailOpen) {
-          const detailRes = await getOrderById(orderId)
-          if (detailRes.success && detailRes.data) {
-            setOrderDetail(detailRes.data)
-          }
-        }
-      } else {
-        const errorMsg = response.errors 
-          ? Object.values(response.errors).flat().join(", ")
-          : "Không thể hủy đơn hàng"
-        toast.error(errorMsg)
-      }
-    } catch (error) {
-      console.error("Error canceling order:", error)
-      toast.error("Có lỗi xảy ra khi hủy đơn hàng")
-    } finally {
-      setCancellingOrder(false)
-    }
+  const handleConfirmOrder = (orderId: string) => runAction(orderId, confirmOrderReceived, "Đã xác nhận nhận hàng. Cảm ơn bạn!")
+  const handleCancelOrder = (orderId: string) => {
+    if (window.confirm("Bạn chắc chắn muốn huỷ đơn hàng này?")) runAction(orderId, cancelOrder, "Đã huỷ đơn hàng")
   }
 
   // Open feedback dialog
@@ -278,62 +178,19 @@ export default function OrdersPage() {
     }
 
     setSubmittingFeedback(true)
-    try {
-      console.log('📝 Submitting feedback:', {
-        orderId: selectedOrderId,
-        rating,
-        feedbackLength: feedbackText.trim().length
-      })
-
-      const response = await createFeedback({
-        orderId: selectedOrderId,
-        feedback: feedbackText.trim(),
-        rating: rating
-      })
-
-      console.log('📝 Feedback response:', response)
-
-      if (response.success) {
-        toast.success("Cảm ơn bạn đã đánh giá!")
-        setFeedbackDialogOpen(false)
-        setFeedbackText("")
-        setRating(5)
-        // Reload orders list
-        const res = await getUserOrders(pageNumber, pageSize)
-        if (res.success && res.data) {
-          setOrders(res.data.items)
-        }
-        // Reload detail if open
-        if (detailOpen && selectedOrderId) {
-          const detailRes = await getOrderById(selectedOrderId)
-          if (detailRes.success && detailRes.data) {
-            setOrderDetail(detailRes.data)
-          }
-        }
-      } else {
-        // Check for authentication error specifically
-        if (response.errors?.auth) {
-          console.error('❌ Authentication error:', response.errors.auth)
-          toast.error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.")
-          // Optionally redirect to login
-          // router.push('/auth/login')
-        } else {
-          const errorMsg = response.errors 
-            ? Object.values(response.errors).flat().join(", ")
-            : "Không thể gửi đánh giá"
-          toast.error(errorMsg)
-        }
-      }
-    } catch (error) {
-      console.error("❌ Error submitting feedback:", error)
-      toast.error("Có lỗi xảy ra khi gửi đánh giá")
-    } finally {
-      setSubmittingFeedback(false)
+    const res = await createFeedback({ orderId: selectedOrderId, feedback: feedbackText.trim(), rating })
+    setSubmittingFeedback(false)
+    if (res.success) {
+      toast.success("Cảm ơn bạn đã đánh giá!")
+      setFeedbackDialogOpen(false)
+      loadOrders()
+    } else {
+      toast.error(errorText(res))
     }
   }
 
-  const canPrev = useMemo(() => pageNumber > 1, [pageNumber])
-  const canNext = useMemo(() => pageNumber < totalPages, [pageNumber, totalPages])
+  const canPrev = pageNumber > 1
+  const canNext = pageNumber < totalPages
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
@@ -348,11 +205,6 @@ export default function OrdersPage() {
                 <h1 className="text-3xl font-bold text-foreground mb-2">Đơn hàng của tôi</h1>
                 <p className="text-muted-foreground">Xem lịch sử đặt hàng và chi tiết.</p>
               </div>
-              <div className="shrink-0">
-                <Button variant="outline" onClick={openLatestDetail} disabled={orders.length === 0 || isLoading}>
-                  Xem đơn gần nhất
-                </Button>
-              </div>
             </div>
           </div>
 
@@ -361,9 +213,7 @@ export default function OrdersPage() {
               <CardTitle>Lịch sử đơn hàng</CardTitle>
             </CardHeader>
             <CardContent>
-              {!isAuthenticated ? (
-                <div className="text-sm text-muted-foreground">Vui lòng đăng nhập để xem đơn hàng của bạn.</div>
-              ) : isLoading ? (
+              {isLoading ? (
                 <div className="space-y-4">
                   {[1,2,3].map((i) => (
                     <div key={i} className="rounded-lg border p-4 animate-pulse">
@@ -386,7 +236,10 @@ export default function OrdersPage() {
                         <div className="flex-1">
                           <div className="flex flex-wrap items-center gap-2 mb-1">
                             <span className="text-sm text-muted-foreground">Mã đơn:</span>
-                            <span className="font-medium">{o.orderId}</span>
+                            <span className="font-medium">{o.paymentCode}</span>
+                          </div>
+                          <div className="text-sm mb-1">
+                            {o.items.map((i) => `${i.name} × ${i.quantity}`).join(", ")}
                           </div>
                           <div className="text-sm text-muted-foreground mb-2">
                             Ngày: {new Date(o.orderDate).toLocaleDateString('vi-VN', {
@@ -398,7 +251,7 @@ export default function OrdersPage() {
                             })}
                           </div>
                           <div className="flex flex-wrap items-center gap-3">
-                            {renderStatusBadge(o.status)}
+                            {renderStatusBadge(o)}
                             <div className="text-sm">
                               <span className="text-muted-foreground">Tổng:</span>{' '}
                               <span className="font-semibold text-primary text-base">
@@ -417,13 +270,20 @@ export default function OrdersPage() {
                             Chi tiết
                           </Button>
                           
+                          {o.payment && (
+                            <Button size="sm" onClick={() => setPayingOrder(o)} className="gap-2">
+                              <CreditCard className="h-4 w-4" />
+                              Thanh toán
+                            </Button>
+                          )}
+
                           {/* Show "Hủy đơn" when status is PENDING */}
                           {o.status === "PENDING" && (
                             <Button
                               variant="destructive"
                               size="sm"
                               onClick={() => handleCancelOrder(o.orderId)}
-                              disabled={cancellingOrder}
+                              disabled={busyOrderId === o.orderId}
                               className="gap-2"
                             >
                               <X className="h-4 w-4" />
@@ -437,7 +297,7 @@ export default function OrdersPage() {
                               variant="default"
                               size="sm"
                               onClick={() => handleConfirmOrder(o.orderId)}
-                              disabled={confirmingOrder}
+                              disabled={busyOrderId === o.orderId}
                               className="gap-2"
                             >
                               <CheckCircle className="h-4 w-4" />
@@ -495,12 +355,12 @@ export default function OrdersPage() {
           ) : (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-2 text-sm">
-                <div><span className="text-muted-foreground">Mã đơn:</span> {orderDetail.orderId}</div>
-                <div><span className="text-muted-foreground">Ngày:</span> {new Date(orderDetail.orderDate).toLocaleString()}</div>
+                <div><span className="text-muted-foreground">Mã đơn:</span> {orderDetail.paymentCode}</div>
+                <div><span className="text-muted-foreground">Ngày:</span> {new Date(orderDetail.orderDate).toLocaleString('vi-VN')}</div>
                 <div className="flex items-center gap-2">
-                  <span className="text-muted-foreground">Trạng thái:</span> {renderStatusBadge(orderDetail.status)}
+                  <span className="text-muted-foreground">Trạng thái:</span> {renderStatusBadge(orderDetail)}
                 </div>
-                <div><span className="text-muted-foreground">Thanh toán:</span> {orderDetail.paymentMethod}</div>
+                <div><span className="text-muted-foreground">Thanh toán:</span> {getPaymentStatusLabel(orderDetail.paymentStatus)}</div>
                 <div><span className="text-muted-foreground">Người nhận:</span> {orderDetail.recipientName}</div>
                 <div><span className="text-muted-foreground">SĐT:</span> {orderDetail.recipientPhone}</div>
                 <div className="col-span-2"><span className="text-muted-foreground">Địa chỉ:</span> {orderDetail.recipientAddress}</div>
@@ -566,6 +426,10 @@ export default function OrdersPage() {
           )}
         </DialogContent>
       </Dialog>
+
+      {payingOrder?.payment && (
+        <PaymentDialog order={{ ...payingOrder, payment: payingOrder.payment }} onClose={closePayment} onSettled={closePayment} />
+      )}
 
       {/* Feedback Dialog */}
       <Dialog open={feedbackDialogOpen} onOpenChange={setFeedbackDialogOpen}>

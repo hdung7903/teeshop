@@ -7,8 +7,8 @@ pnpm-debug.log*
 .pnpm-store
 
 # Next.js
-.next/cache
-.next/static/chunks/*.map
+.next
+.data
 out/
 build
 dist
@@ -47,7 +47,6 @@ tmp
 
 # CI/CD
 .github
-Jenkinsfile
 README.md
 CHANGELOG.md
 DEPLOYMENT.md
@@ -55,7 +54,6 @@ DEPLOYMENT.md
 # Docker
 Dockerfile
 docker-compose.yml
-docker-compose.prod.yml
 .dockerignore
 
 # Scripts

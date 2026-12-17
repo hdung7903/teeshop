@@ -1,407 +1,243 @@
 "use client"
 
-import { AdminSidebar } from "@/components/admin/admin-sidebar"
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from "@/components/ui/sidebar"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Badge } from "@/components/ui/badge"
-import { Spinner } from "@/components/ui/spinner"
-import * as React from "react"
-import { adminGetOrderById } from "@/services/orderServices"
-import type { GetOrderByIdResponse } from "@/types/order"
-import { formatDate, formatVND, formatEnumString } from "@/utils/format"
-import { useAppSelector } from "@/redux/hooks"
-import { useRouter } from "next/navigation"
+import { use, useEffect, useState, type ReactNode } from "react"
 import Link from "next/link"
+import { toast } from "sonner"
+import { AdminPage } from "@/components/admin/admin-page"
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Label } from "@/components/ui/label"
+import { Separator } from "@/components/ui/separator"
+import { Spinner } from "@/components/ui/spinner"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Textarea } from "@/components/ui/textarea"
+import { errorText } from "@/lib/api"
+import {
+  getNextPaymentStatus, getNextStatuses, getOrderStatusColor, getOrderStatusLabel, getPaymentStatusColor, getPaymentStatusLabel,
+} from "@/lib/order-status-utils"
+import { adminGetOrderById, adminUpdateOrderStatus, adminUpdatePaymentStatus } from "@/services/orderServices"
+import { OrderStatus, PaymentStatus, type OrderResponse } from "@/types/order"
+import { formatDate, formatVND } from "@/utils/format"
 
-interface PageProps {
-  params: Promise<{
-    id: string
-  }>
+type NextStatus = ReturnType<typeof getNextStatuses>[number]
+
+const ACTION_LABELS: Partial<Record<NextStatus, string>> = {
+  ACCEPTED: "Xác nhận đơn",
+  PROCESSING: "Bắt đầu chuẩn bị hàng",
+  SHIPPED: "Giao cho vận chuyển",
+  CONFIRM_RECEIVED: "Khách đã nhận hàng",
+  REJECTED: "Từ chối đơn",
+  RETURNED: "Khách trả hàng",
 }
 
-export default function Page({ params }: PageProps) {
-  const router = useRouter()
-  const { isAuthenticated, user, tokens, isLoading } = useAppSelector((state) => state.auth)
-  
-  const [order, setOrder] = React.useState<GetOrderByIdResponse | null>(null)
-  const [loading, setLoading] = React.useState(true)
-  const [error, setError] = React.useState<string | null>(null)
+function Info({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div>
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <div>{children}</div>
+    </div>
+  )
+}
 
-  // Unwrap params using React.use()
-  const { id: orderId } = React.use(params)
+export default function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params)
+  const [order, setOrder] = useState<OrderResponse | null>(null)
+  const [error, setError] = useState("")
+  const [target, setTarget] = useState<NextStatus | null>(null)
+  const [restock, setRestock] = useState(true)
+  const [notes, setNotes] = useState("")
+  const [saving, setSaving] = useState(false)
 
-  // Check authentication and redirect if needed
-  React.useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      router.push('/auth/login?next=/admin/orders')
+  useEffect(() => {
+    let active = true
+    adminGetOrderById(id).then((res) => {
+      if (!active) return
+      setOrder(res.data ?? null)
+      setError(res.success ? "" : errorText(res))
+    })
+    return () => { active = false }
+  }, [id])
+
+  const save = async (request: ReturnType<typeof adminUpdateOrderStatus>) => {
+    setSaving(true)
+    const res = await request
+    setSaving(false)
+    setTarget(null)
+    if (!res.success || !res.data) {
+      toast.error(errorText(res))
       return
     }
-    
-    if (!isLoading && user && !user.roles?.includes('Administrator')) {
-      router.push('/unauthorized')
-      return
-    }
-  }, [isAuthenticated, user, isLoading, router])
-
-  // Fetch order details
-  React.useEffect(() => {
-    const fetchOrder = async () => {
-      if (!isAuthenticated || !tokens?.accessToken) return
-      
-      try {
-        setLoading(true)
-        setError(null)
-        
-        const response = await adminGetOrderById(orderId)
-        
-        if (response.success && response.data) {
-          setOrder(response.data)
-        } else {
-          setError('Không thể tải thông tin đơn hàng')
-        }
-      } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : 'Có lỗi xảy ra'
-        setError(errorMessage)
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    if (isAuthenticated && tokens?.accessToken) {
-      fetchOrder()
-    }
-  }, [orderId, isAuthenticated, tokens])
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'Delivered':
-        return 'bg-green-100 text-green-800'
-      case 'Shipped':
-        return 'bg-blue-100 text-blue-800'
-      case 'Processing':
-        return 'bg-yellow-100 text-yellow-800'
-      case 'Cancelled':
-        return 'bg-red-100 text-red-800'
-      default:
-        return 'bg-gray-100 text-gray-800'
-    }
+    setOrder(res.data)
+    setNotes("")
+    toast.success("Đã cập nhật đơn hàng")
   }
 
-  const getPaymentStatusColor = (status: string) => {
-    switch (status) {
-      case 'Paid':
-        return 'bg-green-100 text-green-800'
-      case 'Failed':
-        return 'bg-red-100 text-red-800'
-      case 'Refunded':
-        return 'bg-purple-100 text-purple-800'
-      default:
-        return 'bg-gray-100 text-gray-800'
-    }
-  }
-
-  if (loading) {
-    return (
-      <SidebarProvider>
-        <AdminSidebar />
-        <SidebarInset>
-          <div className="flex items-center justify-center h-64">
-            <Spinner className="h-8 w-8" />
-            <span className="ml-2">Đang tải thông tin đơn hàng...</span>
-          </div>
-        </SidebarInset>
-      </SidebarProvider>
-    )
-  }
-
-  if (error) {
-    return (
-      <SidebarProvider>
-        <AdminSidebar />
-        <SidebarInset>
-          <div className="flex items-center justify-center h-64">
-            <div className="text-center">
-              <p className="text-destructive mb-4">Lỗi: {error}</p>
-              <Button onClick={() => router.back()} variant="outline">
-                Quay lại
-              </Button>
-            </div>
-          </div>
-        </SidebarInset>
-      </SidebarProvider>
-    )
-  }
-
+  const parents = [{ label: "Đơn hàng", href: "/admin/orders" }]
   if (!order) {
     return (
-      <SidebarProvider>
-        <AdminSidebar />
-        <SidebarInset>
-          <div className="flex items-center justify-center h-64">
-            <div className="text-center">
-              <p className="text-muted-foreground mb-4">Không tìm thấy đơn hàng</p>
-              <Button onClick={() => router.back()} variant="outline">
-                Quay lại
-              </Button>
-            </div>
-          </div>
-        </SidebarInset>
-      </SidebarProvider>
+      <AdminPage title="Chi tiết đơn hàng" parents={parents}>
+        {error
+          ? <p className="p-8 text-center text-destructive">{error}</p>
+          : <div className="flex justify-center p-8"><Spinner className="h-8 w-8" /></div>}
+      </AdminPage>
     )
   }
 
+  const nextPayment = getNextPaymentStatus(order.paymentStatus)
+  const stops = target === "REJECTED" || target === "RETURNED"
+
   return (
-    <SidebarProvider>
-      <AdminSidebar />
-      <SidebarInset>
-        <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
-          <div className="flex items-center gap-2 px-4">
-            <SidebarTrigger className="-ml-1" />
-            <Separator
-              orientation="vertical"
-              className="mr-2 data-[orientation=vertical]:h-4"
-            />
-            <Breadcrumb>
-              <BreadcrumbList>
-                <BreadcrumbItem className="hidden md:block">
-                  <BreadcrumbLink href="/admin/dashboard">Quản trị</BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator className="hidden md:block" />
-                <BreadcrumbItem className="hidden md:block">
-                  <BreadcrumbLink href="/admin/orders">Đơn hàng</BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator className="hidden md:block" />
-                <BreadcrumbItem>
-                  <BreadcrumbPage>Chi tiết đơn hàng</BreadcrumbPage>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
-          </div>
-        </header>
-        
-        <div className="flex flex-1 flex-col gap-6 p-4 pt-0">
-          {/* Header */}
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-semibold">Chi tiết đơn hàng</h1>
-              <p className="text-muted-foreground">Mã đơn hàng: {order.orderId}</p>
+    <AdminPage
+      title={`Đơn ${order.paymentCode}`}
+      description={`Đặt lúc ${formatDate(order.orderDate, "custom")} bởi ${order.createdBy.name}`}
+      parents={parents}
+      actions={<Button variant="outline" asChild><Link href="/admin/orders">Quay lại</Link></Button>}
+    >
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card>
+          <CardHeader><CardTitle>Xử lý đơn</CardTitle></CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <Info label="Trạng thái">
+                <Badge variant="outline" className={getOrderStatusColor(order.status)}>{getOrderStatusLabel(order.status)}</Badge>
+              </Info>
+              <Info label="Thanh toán">
+                <Badge variant="outline" className={getPaymentStatusColor(order.paymentStatus)}>{getPaymentStatusLabel(order.paymentStatus)}</Badge>
+              </Info>
             </div>
-            <div className="flex gap-2">
-              <Button variant="outline" asChild>
-                <Link href="/admin/orders">Quay lại</Link>
-              </Button>
-              <Button asChild>
-                <Link href={`/admin/orders/${order.orderId}/edit`}>Chỉnh sửa</Link>
-              </Button>
+            <Separator />
+            <div className="flex flex-wrap gap-2">
+              {getNextStatuses(order.status).map((status) => (
+                <Button
+                  key={status}
+                  variant={status === "REJECTED" || status === "RETURNED" ? "destructive" : "default"}
+                  disabled={saving || (status === "ACCEPTED" && order.paymentStatus === "ONLINE_PAYMENT_AWAITING")}
+                  onClick={() => setTarget(status)}
+                >
+                  {ACTION_LABELS[status]}
+                </Button>
+              ))}
+              {nextPayment && (
+                <Button
+                  variant="outline"
+                  disabled={saving}
+                  onClick={() => save(adminUpdatePaymentStatus(id, { paymentStatus: PaymentStatus[nextPayment] }))}
+                >
+                  Chuyển sang “{getPaymentStatusLabel(nextPayment)}”
+                </Button>
+              )}
             </div>
-          </div>
+            {order.paymentStatus === "ONLINE_PAYMENT_AWAITING" && (
+              <p className="text-sm text-muted-foreground">Đơn chuyển khoản chỉ xác nhận được sau khi khách thanh toán.</p>
+            )}
+            {getNextStatuses(order.status).length === 0 && <p className="text-sm text-muted-foreground">Đơn đã kết thúc.</p>}
+          </CardContent>
+        </Card>
 
-          <div className="grid gap-6 md:grid-cols-2">
-            {/* Order Information */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Thông tin đơn hàng</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
+        <Card>
+          <CardHeader><CardTitle>Giao hàng</CardTitle></CardHeader>
+          <CardContent className="grid grid-cols-2 gap-4">
+            <Info label="Người nhận">{order.recipientName}</Info>
+            <Info label="Số điện thoại">{order.recipientPhone}</Info>
+            <div className="col-span-2"><Info label="Địa chỉ">{order.recipientAddress}</Info></div>
+            {order.userFeedback && (
+              <div className="col-span-2"><Info label={`Đánh giá của khách (${order.rating}/5)`}>{order.userFeedback}</Info></div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
 
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">Ngày đặt</p>
-                    <p>{formatDate(order.orderDate, "ddmmyyyy")}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">Trạng thái</p>
-                    <Badge className={getStatusColor(order.status)}>
-                      {formatEnumString(order.status)}
-                    </Badge>
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">Thanh toán</p>
-                    <Badge className={getPaymentStatusColor(order.paymentStatus)}>
-                      {formatEnumString(order.paymentStatus)}
-                    </Badge>
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">Phương thức thanh toán</p>
-                    <p>{formatEnumString(order.paymentMethod)}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">Người tạo</p>
-                    <p>{order.createdBy?.name || 'N/A'}</p>
-                  </div>
-                </div>
-                <Separator />
-                <div className="grid grid-cols-3 gap-4">
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">Tạm tính</p>
-                    <p className="font-semibold">{formatVND(order.subTotal)}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">Giảm giá</p>
-                    <p className="font-semibold text-green-600">-{formatVND(order.discountAmount)}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">Tổng tiền</p>
-                    <p className="text-xl font-bold">{formatVND(order.totalAmount)}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Customer Information */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Thông tin khách hàng</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">Tên người nhận</p>
-                    <p>{order.recipientName}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">Số điện thoại</p>
-                    <p>{order.recipientPhone}</p>
-                  </div>
-                  <div className="col-span-2">
-                    <p className="text-sm font-medium text-muted-foreground">Địa chỉ giao hàng</p>
-                    <p>{order.recipientAddress}</p>
-                  </div>
-                </div>
-                {(order.userFeedback || order.rating) && (
-                  <>
-                    <Separator />
-                    <div className="space-y-2">
-                      {order.userFeedback && (
-                        <div>
-                          <p className="text-sm font-medium text-muted-foreground">Phản hồi khách hàng</p>
-                          <p className="text-sm">{order.userFeedback}</p>
-                        </div>
-                      )}
+      <Card>
+        <CardHeader><CardTitle>Sản phẩm</CardTitle></CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Sản phẩm</TableHead>
+                <TableHead>Đơn giá</TableHead>
+                <TableHead>Số lượng</TableHead>
+                <TableHead>Giảm giá</TableHead>
+                <TableHead className="text-right">Thành tiền</TableHead>
+                <TableHead />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {order.items.map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <img src={item.imageUrl || "/placeholder.svg"} alt="" className="h-12 w-12 rounded-md object-cover" />
+                      <div>
+                        <p className="font-medium">{item.name}</p>
+                        <p className="text-sm text-muted-foreground">SKU: {item.variantSku}</p>
+                      </div>
                     </div>
-                  </>
-                )}
-              </CardContent>
-            </Card>
-          </div>
+                  </TableCell>
+                  <TableCell>{formatVND(item.unitPrice)}</TableCell>
+                  <TableCell>{item.quantity}</TableCell>
+                  <TableCell>{item.discountAmount > 0 ? `-${formatVND(item.discountAmount)} (${item.voucherCode})` : "Không"}</TableCell>
+                  <TableCell className="text-right font-medium">{formatVND(item.totalAmount)}</TableCell>
+                  <TableCell className="text-right">
+                    {item.productDesignId && (
+                      <Button variant="outline" size="sm" asChild>
+                        <Link href={`/admin/orders/${order.orderId}/design/${item.productDesignId}`}>Xem file in</Link>
+                      </Button>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          <dl className="ml-auto mt-4 w-full max-w-xs space-y-1 text-sm">
+            <div className="flex justify-between"><dt>Tạm tính</dt><dd>{formatVND(order.subTotal)}</dd></div>
+            <div className="flex justify-between"><dt>Giảm giá</dt><dd>-{formatVND(order.discountAmount)}</dd></div>
+            <div className="flex justify-between text-base font-semibold"><dt>Tổng cộng</dt><dd>{formatVND(order.totalAmount)}</dd></div>
+          </dl>
+        </CardContent>
+      </Card>
 
-          {/* Order Items */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Chi tiết sản phẩm</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Sản phẩm</TableHead>
-                    <TableHead>Số lượng</TableHead>
-                    <TableHead>Giá gốc</TableHead>
-                    <TableHead>Giảm giá</TableHead>
-                    <TableHead>Giá sau giảm</TableHead>
-                    <TableHead className="text-right">Thành tiền</TableHead>
-                    <TableHead className="text-center">Hành động</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {order.items?.map((item, index) => (
-                    <TableRow key={item.id}>
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          {item.imageUrl && (
-                            <img
-                              src={item.imageUrl}
-                              alt={item.name}
-                              className="w-12 h-12 object-cover rounded-md"
-                            />
-                          )}
-                          <div>
-                            <p className="font-medium">{item.name}</p>
-                            <p className="text-sm text-muted-foreground">
-                              SKU: {item.variantSku}
-                            </p>
-                            {item.voucherCode && (
-                              <p className="text-sm text-green-600">
-                                Voucher: {item.voucherCode}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <span className="font-medium">{item.quantity}</span>
-                      </TableCell>
-                      <TableCell>
-                        <span className="font-medium">{formatVND(item.unitPrice)}</span>
-                      </TableCell>
-                      <TableCell>
-                        {item.discountAmount > 0 ? (
-                          <div className="space-y-1">
-                            <p className="text-sm text-green-600 font-medium">
-                              -{formatVND(item.discountAmount)}
-                            </p>
-                            {item.voucherDiscountAmount > 0 && (
-                              <p className="text-xs text-muted-foreground">
-                                Voucher: -{formatVND(item.voucherDiscountAmount)}
-                              </p>
-                            )}
-                            {item.voucherDiscountPercent > 0 && (
-                              <p className="text-xs text-muted-foreground">
-                                ({item.voucherDiscountPercent}%)
-                              </p>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-muted-foreground">Không giảm</span>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <span className="font-medium">
-                          {formatVND(item.unitPrice - (item.discountAmount / item.quantity))}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="space-y-1">
-                          <p className="font-medium">{formatVND(item.totalAmount)}</p>
-                          {item.discountAmount > 0 && (
-                            <p className="text-sm text-green-600">
-                              Tiết kiệm: {formatVND(item.discountAmount)}
-                            </p>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-center">
-                        {item.productDesignId && (
-                          <Button variant="outline" size="sm" asChild>
-                            <Link href={`/admin/orders/${order.orderId}/design/${item.productDesignId}`}>
-                              Xem thiết kế
-                            </Link>
-                          </Button>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-        </div>
-      </SidebarInset>
-    </SidebarProvider>
+      <AlertDialog open={!!target} onOpenChange={(open) => !open && setTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{target && ACTION_LABELS[target]}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Đơn sẽ chuyển sang “{target && getOrderStatusLabel(target)}” và không quay lại bước trước được.
+              {stops && order.paymentStatus === "ONLINE_PAYMENT_PAID" && " Khách đã chuyển khoản nên đơn sẽ cần hoàn tiền."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {stops && (
+            <div className="space-y-3">
+              <Label className="flex items-center gap-2">
+                <Checkbox checked={restock} onCheckedChange={(v) => setRestock(v === true)} /> Cộng hàng lại vào kho
+              </Label>
+              <Textarea
+                placeholder="Ghi chú nội bộ (không bắt buộc)"
+                value={notes}
+                maxLength={1000}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+            </div>
+          )}
+          <AlertDialogFooter>
+            <AlertDialogCancel>Đóng</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => target && save(adminUpdateOrderStatus(id, {
+                status: OrderStatus[target],
+                restock: stops ? restock : undefined,
+                notes: (stops && notes.trim()) || undefined,
+              }))}
+            >
+              Đồng ý
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </AdminPage>
   )
 }

@@ -6,8 +6,12 @@ export interface CreateFeedbackRequest {
   rating: number;
 }
 
-export interface CreateFeedbackResponse {
-  message?: string;
+export interface PublicReview {
+  id: string;
+  rating: number;
+  feedback: string;
+  name: string;
+  productName: string;
 }
 
 export interface FeedbackItem {

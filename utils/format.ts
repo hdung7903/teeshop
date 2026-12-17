@@ -53,6 +53,9 @@ export function formatDate(
   }
 }
 
+/** Tên thuộc tính lưu trong database là COLOR/SIZE, đổi sang chữ cho khách đọc. */
+export const optionLabel = (name: string) => ({ COLOR: "Màu", SIZE: "Size" })[name.toUpperCase()] ?? name;
+
 /**
  * Capitalizes the first character of each word in a string
  * @param text - Input string
@@ -145,7 +148,8 @@ export function toSkuToken(text: string): string {
   if (!text) return "";
   const withoutDiacritics = text
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/gi, "d");
   return withoutDiacritics
     .trim()
     .replace(/[^a-zA-Z0-9]+/g, "_")

@@ -16,8 +16,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useAppSelector, useAppDispatch } from "@/redux/hooks"
 import { logoutUser } from "@/redux/authSlice"
-import { fetchCartItems } from "@/redux/cartSlice"
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -41,13 +40,6 @@ export function Header() {
   const router = useRouter()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
-
-  // Fetch cart items when user logs in
-  useEffect(() => {
-    if (isAuthenticated) {
-      dispatch(fetchCartItems())
-    }
-  }, [isAuthenticated, dispatch])
 
   const handleLogout = async () => {
     try {
@@ -87,13 +79,13 @@ export function Header() {
             Sản Phẩm
             <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-green-600 dark:bg-green-400 transition-all group-hover:w-full"></span>
           </Link>
-          {/* <Link 
-            href="/packages" 
+          <Link 
+            href="/design" 
             className="text-foreground hover:text-green-600 dark:hover:text-green-400 transition-all font-medium relative group"
           >
-            Gói Dịch Vụ
+            In Áo Theo Yêu Cầu
             <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-green-600 dark:bg-green-400 transition-all group-hover:w-full"></span>
-          </Link> */}
+          </Link>
           <Link 
             href="/about" 
             className="text-foreground hover:text-green-600 dark:hover:text-green-400 transition-all font-medium relative group"
@@ -113,7 +105,7 @@ export function Header() {
         <div className="flex items-center space-x-2 md:space-x-4">
           {/* Desktop Cart */}
           <Link href="/cart">
-            <Button variant="ghost" size="icon" className="hidden md:flex relative hover:bg-green-50 dark:hover:bg-green-950 hover:text-green-600 transition-all">
+            <Button variant="ghost" size="icon" aria-label="Giỏ hàng" className="relative hover:bg-green-50 dark:hover:bg-green-950 hover:text-green-600 transition-all">
               <ShoppingCart className="h-5 w-5" />
               {cartCount > 0 && (
                 <span className="absolute -top-1 -right-1 inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-green-600 dark:bg-green-500 px-1 text-[10px] font-semibold text-white animate-pulse">
@@ -126,10 +118,10 @@ export function Header() {
           {/* Desktop User Menu */}
           {isAuthenticated && user ? (
             <DropdownMenu open={isDropdownOpen} onOpenChange={setIsDropdownOpen}>
-              <DropdownMenuTrigger asChild className="hidden md:flex">
+              <DropdownMenuTrigger asChild>
                 <Button 
                   variant="ghost" 
-                  className="flex items-center gap-2 hover:bg-green-50 dark:hover:bg-green-950 transition-colors border border-green-600 bg-green-50 dark:bg-green-950 dark:border-green-500"
+                  className="hidden md:flex items-center gap-2 hover:bg-green-50 dark:hover:bg-green-950 transition-colors border border-green-600 bg-green-50 dark:bg-green-950 dark:border-green-500"
                   style={{ 
                     borderColor: 'var(--color-green-700)', 
                     backgroundColor: 'color-mix(in srgb, var(--color-green-700) 10%, transparent)' 
@@ -216,7 +208,7 @@ export function Header() {
           {/* Mobile Menu */}
           <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden">
+              <Button variant="ghost" size="icon" aria-label="Mở menu" className="md:hidden">
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
@@ -234,13 +226,13 @@ export function Header() {
                   >
                     Sản Phẩm
                   </Link>
-                  {/* <Link 
-                    href="/packages" 
+                  <Link 
+                    href="/design" 
                     className="text-foreground hover:text-green-600 dark:hover:text-green-400 transition-colors py-3 px-2 rounded-md hover:bg-green-50 dark:hover:bg-green-950 font-medium"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
-                    Gói Dịch Vụ
-                  </Link> */}
+                    In Áo Theo Yêu Cầu
+                  </Link>
                   <Link 
                     href="/about" 
                     className="text-foreground hover:text-green-600 dark:hover:text-green-400 transition-colors py-3 px-2 rounded-md hover:bg-green-50 dark:hover:bg-green-950 font-medium"

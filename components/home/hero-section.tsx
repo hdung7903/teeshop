@@ -20,7 +20,7 @@ export function HeroSection() {
           <div className="space-y-8">
             <div className="inline-flex items-center space-x-2 bg-yellow-400/20 text-yellow-700 px-4 py-2 rounded-full text-sm font-medium border border-yellow-400/30">
               <Sparkles className="h-4 w-4" />
-              <span>{"Mùa Mới • Sản Phẩm Giới Hạn"}</span>
+              <span>{"Mùa Mới • Hàng Mới Về"}</span>
             </div>
 
             <h1 className="text-4xl lg:text-6xl font-bold text-balance leading-tight text-gray-900 tracking-wide antialiased font-[family-name:var(--font-playfair)]">
@@ -53,7 +53,7 @@ export function HeroSection() {
                 asChild
               >
                 <a href="/design">
-                  {"Trải nghiệm Thiết Kế"}
+                  {"In Áo Theo Yêu Cầu"}
                 </a>
               </Button>
             </div>
@@ -74,7 +74,7 @@ export function HeroSection() {
             <div className="aspect-square rounded-2xl bg-gradient-to-br from-green-400/30 via-yellow-300/30 to-green-500/30 p-8 shadow-2xl">
               <img
                 src="/landing.png"
-                alt="Áo Thun Hoa từ Bộ Sưu Tập Mới"
+                alt="Bộ sưu tập mới của TEECRAFT"
                 className="w-full h-full object-cover rounded-xl shadow-lg"
               />
             </div>

@@ -14,13 +14,13 @@ const steps = [
     icon: Heart,
     title: "Chọn Kích Thước Phù Hợp",
     description:
-      "Sử dụng hướng dẫn kích thước và đánh giá của chúng tôi để chọn kích thước và vừa vặn hoàn hảo.",
+      "Chọn màu, size và đọc đánh giá của khách đã mua để chọn đúng món bạn cần.",
   },
   {
     step: "03",
     icon: ShoppingCart,
     title: "Thanh Toán Nhanh",
-    description: "Thanh toán an toàn, địa chỉ đã lưu và tùy chọn vận chuyển nhanh.",
+    description: "Nhận hàng rồi trả tiền, hoặc quét mã QR để chuyển khoản.",
   },
   {
     step: "04",

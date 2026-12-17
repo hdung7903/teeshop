@@ -1,6 +1,8 @@
 "use client"
 import Link from "next/link"
-import { notFound } from "next/navigation"
+import { notFound, useRouter } from "next/navigation"
+import { toast } from "sonner"
+import { errorText } from "@/lib/api"
 import { AdminSidebar } from "@/components/admin/admin-sidebar"
 import {
   Breadcrumb,
@@ -39,6 +41,7 @@ export default function Page({ params }: PageProps) {
   const { id } = React.use(params) as { id: string }
   if (!id) notFound()
 
+  const router = useRouter()
   const [product, setProduct] = React.useState<ProductDetail | null>(null)
   const [isLoading, setIsLoading] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
@@ -346,6 +349,8 @@ export default function Page({ params }: PageProps) {
       const response = await uploadImage(file)
       if (response.success && response.data) {
         updateOptionValue(optionName, valueIndex, 'imageUrl', [response.data!])
+      } else {
+        toast.error(errorText(response))
       }
     } catch (error) {
       console.error('Image upload failed:', error)
@@ -485,7 +490,7 @@ export default function Page({ params }: PageProps) {
         id: variant.id && variant.id !== null ? variant.id : null
       }))
 
-      await createOrUpdateProduct({
+      const res = await createOrUpdateProduct({
         productId: product.productId,
         name: name.trim(),
         description: description.trim(),
@@ -495,9 +500,10 @@ export default function Page({ params }: PageProps) {
         options: validOptions,
         variants: validVariants,
       })
+      if (!res.success) throw new Error(errorText(res))
       
       // Redirect to admin products list after successful update
-      window.location.href = '/admin/products'
+      router.push('/admin/products')
     } catch (err) {
       setError(err instanceof Error ? err.message : "Không thể lưu sản phẩm.")
     } finally {
@@ -536,7 +542,7 @@ export default function Page({ params }: PageProps) {
                 </BreadcrumbItem>
                 <BreadcrumbSeparator className="hidden md:block" />
                 <BreadcrumbItem>
-                  <BreadcrumbPage>Chỉnh sửa {id}</BreadcrumbPage>
+                  <BreadcrumbPage>{product?.name ?? "Chỉnh sửa"}</BreadcrumbPage>
                 </BreadcrumbItem>
               </BreadcrumbList>
             </Breadcrumb>
@@ -550,75 +556,6 @@ export default function Page({ params }: PageProps) {
             </Button>
           </div>
           
-          {/* Current Product Data Display */}
-          {product && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Thông tin sản phẩm hiện tại</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid gap-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label className="text-sm font-medium">Mã sản phẩm</Label>
-                      <p className="text-sm text-muted-foreground font-mono">{product.productId}</p>
-                    </div>
-                    <div>
-                      <Label className="text-sm font-medium">Danh mục</Label>
-                      <p className="text-sm text-muted-foreground">{product.category?.name}</p>
-                    </div>
-                  </div>
-                  
-                  <div>
-                    <Label className="text-sm font-medium">Tùy chọn ({product.options?.length || 0})</Label>
-                    <div className="mt-2 space-y-2">
-                      {product.options?.map((option, index) => (
-                        <div key={option.optionId} className="border rounded p-3">
-                          <div className="flex items-center gap-2 mb-2">
-                            <Badge variant="outline">{option.name}</Badge>
-                            <span className="text-sm text-muted-foreground">
-                              {option.values?.length || 0} giá trị
-                            </span>
-                          </div>
-                          <div className="flex flex-wrap gap-1">
-                            {option.values?.map((value) => (
-                              <Badge key={value.optionValueId} variant="secondary" className="text-xs">
-                                {value.value}
-                              </Badge>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  
-                  <div>
-                    <Label className="text-sm font-medium">Biến thể ({product.variants?.length || 0})</Label>
-                    <div className="mt-2 space-y-2">
-                      {product.variants?.map((variant, index) => (
-                        <div key={variant.variantId} className="border rounded p-3">
-                          <div className="flex items-center justify-between mb-2">
-                            <div className="flex items-center gap-2">
-                              <Badge variant="outline">{variant.sku}</Badge>
-                              <span className="text-sm font-medium">{formatCurrency(variant.price, 'VND', 'vi-VN')}</span>
-                              <span className="text-sm text-muted-foreground">Tồn kho: {variant.stock}</span>
-                            </div>
-                          </div>
-                          <div className="flex flex-wrap gap-1">
-                            {Object.entries(variant.optionValues).map(([key, value]) => (
-                              <Badge key={key} variant="secondary" className="text-xs">
-                                {key}: {value}
-                              </Badge>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
           <div className="grid gap-6">
             {isLoading && <div>Đang tải...</div>}
             {!isLoading && error && (
@@ -718,6 +655,8 @@ export default function Page({ params }: PageProps) {
                                   const response = await uploadImage(file)
                                   if (response.success && response.data) {
                                     setImageUrl(response.data)
+                                  } else {
+                                    setError(errorText(response))
                                   }
                                 } catch (error) {
                                   console.error('Image upload failed:', error)
@@ -747,7 +686,7 @@ export default function Page({ params }: PageProps) {
                                   Nhấn để upload hình ảnh sản phẩm
                                 </p>
                                 <p className="text-xs text-muted-foreground">
-                                  JPG, PNG, GIF tối đa 10MB
+                                  JPG, PNG, GIF tối đa 4MB
                                 </p>
                               </div>
                             )}
@@ -790,11 +729,6 @@ export default function Page({ params }: PageProps) {
                           }
                         }}
                       />
-                      {categoryId ? (
-                        <p className="text-xs text-muted-foreground">Đã chọn: {categoryId}</p>
-                      ) : product?.category?.name ? (
-                        <p className="text-xs text-muted-foreground">Hiện tại: {product.category.name}</p>
-                      ) : null}
                     </div>
                   </div>
                 </CardContent>
@@ -947,7 +881,7 @@ export default function Page({ params }: PageProps) {
                                                    Nhấn để upload ảnh màu sắc
                                                  </p>
                                                  <p className="text-xs text-muted-foreground">
-                                                   JPG, PNG, GIF tối đa 10MB
+                                                   JPG, PNG, GIF tối đa 4MB
                                                  </p>
                                                </div>
                                              )}
@@ -979,7 +913,7 @@ export default function Page({ params }: PageProps) {
                 <CardHeader>
                   <CardTitle>Biến thể sản phẩm (Xem trước)</CardTitle>
                   <CardDescription>
-                    Các biến thể sẽ được tạo tự động bởi backend dựa trên màu sắc và kích thước đã chọn. 
+                    Các biến thể sẽ được tạo tự động dựa trên màu sắc và kích thước đã chọn. 
                     {variants.length > 0 && ` Hiện có ${variants.length} biến thể dự kiến.`}
                   </CardDescription>
                 </CardHeader>

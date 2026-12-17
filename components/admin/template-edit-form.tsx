@@ -324,18 +324,18 @@ export function TemplateEditForm({ templateId, mode = 'edit', productId }: Templ
           setIsLoading(true)
           const res = await deleteTemplateById(existingTemplate.id)
           if (res.success) {
-            toast.success("Xóa template thành công")
+            toast.success("Xóa mẫu in thành công")
             // Refresh templates list
             const refreshRes = await getTemplatesByProduct(formData.productId, formData.productOptionValueId)
             if (refreshRes.success) {
               setTemplatesForOption(refreshRes.data || [])
             }
           } else {
-            toast.error("Xóa template thất bại")
+            toast.error("Xóa mẫu in thất bại")
             return
           }
         } catch (error) {
-          toast.error("Xóa template thất bại")
+          toast.error("Xóa mẫu in thất bại")
           return
         } finally {
           setIsLoading(false)
@@ -464,8 +464,8 @@ export function TemplateEditForm({ templateId, mode = 'edit', productId }: Templ
   return (
     <Card className="mx-auto w-full max-w-4xl">
       <CardHeader>
-        <CardTitle>{mode === 'create' ? 'Tạo Template mới' : 'Chỉnh sửa Template'}</CardTitle>
-        <CardDescription>{mode === 'create' ? 'Thiết kế và tạo template cho sản phẩm' : 'Cập nhật thông tin template'}</CardDescription>
+        <CardTitle>{mode === 'create' ? 'Tạo mẫu in' : 'Sửa mẫu in'}</CardTitle>
+        <CardDescription>{mode === 'create' ? 'Ảnh áo trống của từng mặt để khách đặt hình lên' : 'Cập nhật thông tin mẫu in'}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -543,7 +543,7 @@ export function TemplateEditForm({ templateId, mode = 'edit', productId }: Templ
                                   isAlreadyAdded 
                                     ? "Khu vực này đã được thêm" 
                                     : existsForOption 
-                                    ? "Khu vực này đã có template" 
+                                    ? "Khu vực này đã có mẫu in" 
                                     : ""
                                 }
                               >
@@ -668,7 +668,7 @@ export function TemplateEditForm({ templateId, mode = 'edit', productId }: Templ
                                 </div>
                               ) : (
                                 <div className="aspect-square w-full rounded-md border-2 border-dashed border-muted bg-muted/40 flex items-center justify-center">
-                                  <div className="text-muted-foreground">No image</div>
+                                  <div className="text-muted-foreground">Chưa có ảnh</div>
                                 </div>
                               )}
                             </div>

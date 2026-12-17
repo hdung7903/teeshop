@@ -64,7 +64,7 @@ export default function Page() {
                 </BreadcrumbItem>
                 <BreadcrumbSeparator className="hidden md:block" />
                 <BreadcrumbItem>
-                  <BreadcrumbPage>Chi tiết template</BreadcrumbPage>
+                  <BreadcrumbPage>Chi tiết mẫu in</BreadcrumbPage>
                 </BreadcrumbItem>
               </BreadcrumbList>
             </Breadcrumb>
@@ -102,8 +102,8 @@ export default function Page() {
                     <div><span className="text-muted-foreground">Template ID:</span> <span className="font-mono">{data.id}</span></div>
                     <div><span className="text-muted-foreground">Product ID:</span> <span className="font-mono">{data.productId}</span></div>
                     <div><span className="text-muted-foreground">Option Value ID:</span> <span className="font-mono">{data.productOptionValueId}</span></div>
-                    <div><span className="text-muted-foreground">Tạo lúc:</span> {new Date(data.createdAt).toLocaleString()}</div>
-                    <div><span className="text-muted-foreground">Cập nhật:</span> {new Date(data.lastModifiedAt).toLocaleString()}</div>
+                    <div><span className="text-muted-foreground">Tạo lúc:</span> {new Date(data.createdAt).toLocaleString('vi-VN')}</div>
+                    <div><span className="text-muted-foreground">Cập nhật:</span> {new Date(data.lastModifiedAt).toLocaleString('vi-VN')}</div>
                   </div>
                 </div>
                 <div className="mt-6 flex items-center justify-end gap-2">
@@ -114,7 +114,7 @@ export default function Page() {
                     variant="destructive"
                     disabled={isDeleting}
                     onClick={async () => {
-                      if (!confirm('Xóa template này?')) return
+                      if (!confirm('Xóa mẫu in này?')) return
                       try {
                         setIsDeleting(true)
                         const res = await deleteTemplateById(data.id)

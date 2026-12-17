@@ -26,12 +26,11 @@ import type { Voucher } from "@/types/voucher"
 import { formatCurrency } from "../../../../../utils/format"
 
 interface VoucherViewPageProps {
-  params: {
-    id: string;
-  };
+  params: Promise<{ id: string }>;
 }
 
 export default function VoucherViewPage({ params }: VoucherViewPageProps) {
+  const { id } = React.use(params)
   const router = useRouter()
   const [voucher, setVoucher] = React.useState<Voucher | null>(null)
   const [isLoading, setIsLoading] = React.useState(true)
@@ -41,7 +40,7 @@ export default function VoucherViewPage({ params }: VoucherViewPageProps) {
     const loadVoucher = async () => {
       try {
         setIsLoading(true)
-        const response = await getVoucherById(params.id)
+        const response = await getVoucherById(id)
         if (response.success && response.data) {
           // Map response data to Voucher type - use productDetails as products
           const voucherData: Voucher = {
@@ -69,7 +68,7 @@ export default function VoucherViewPage({ params }: VoucherViewPageProps) {
       }
     }
     loadVoucher()
-  }, [params.id])
+  }, [id])
 
   const formatDiscountValue = (voucher: Voucher) => {
     if (voucher.discountType === 'PERCENT') {

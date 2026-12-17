@@ -16,7 +16,7 @@ import { getProductFeedbacks } from "@/services/feedbackServices"
 import type { TemplateSummaryItem } from "@/types/template"
 import type { FeedbackItem } from "@/types/feedback"
 import { formatCurrency } from "../../../../utils/format"
-import { useAppDispatch, useAppSelector } from "@/redux/hooks"
+import { useAppDispatch } from "@/redux/hooks"
 import { addItemAsync } from "@/redux/cartSlice"
 import { toast } from "sonner"
 import { LoginRequiredPopover } from "@/components/ui/login-required-popover"
@@ -25,8 +25,6 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   const { id } = use(params)
   const dispatch = useAppDispatch()
   const router = useRouter()
-  const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated)
-  const cartItems = useAppSelector((state) => state.cart.items)
   const [quantity, setQuantity] = useState(1)
   const [selectedSize, setSelectedSize] = useState("")
   const [selectedColor, setSelectedColor] = useState("")
@@ -206,95 +204,33 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   // Format timestamp for display
   const formatTimestamp = (timestamp: string) => {
     const date = new Date(timestamp)
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString('vi-VN', {
       year: 'numeric',
-      month: 'short',
+      month: '2-digit',
       day: 'numeric'
     })
   }
 
-  const handleAddToCart = async () => {
-    if (!product || !selectedSize || !selectedColor) return
-
-    try {
-      const matchedVariant = product.variants.find(
-        (v) => v.optionValues["SIZE"] === selectedSize && v.optionValues["COLOR"] === selectedColor
-      )
-      if (!matchedVariant) {
-        toast.error("Vui lòng chọn đúng phân loại (Size/Color) có sẵn")
-        return
-      }
-      if (!matchedVariant.stock || matchedVariant.stock <= 0) {
-        toast.error("Phiên bản sản phẩm này đã hết hàng")
-        return
-      }
-      if (quantity > matchedVariant.stock) {
-        toast.error(`Chỉ còn lại ${matchedVariant.stock} sản phẩm cho lựa chọn này`)
-        return
-      }
-
-      // Add to cart using API
-      dispatch(addItemAsync({
-        productVariantId: matchedVariant.variantId,
-        productDesignId: null as string | null, // No design ID for regular products
-        quantity: quantity,
-      }))
-
-      toast.success("Đã thêm sản phẩm vào giỏ hàng!")
-    } catch (error) {
-      console.error('Failed to add item to cart:', error)
-      toast.error("Không thể thêm sản phẩm vào giỏ hàng")
+  /** Trả về id dòng trong giỏ, hoặc null nếu không thêm được. */
+  const addSelectedToCart = async () => {
+    if (!selectedVariant) {
+      toast.error("Vui lòng chọn đúng phân loại có sẵn")
+      return null
     }
+    const result = await dispatch(addItemAsync({ productVariantId: selectedVariant.variantId, productDesignId: null, quantity }))
+    if (addItemAsync.fulfilled.match(result)) return result.payload
+    toast.error(result.error.message ?? "Không thể thêm sản phẩm vào giỏ hàng")
+    return null
+  }
+
+  const handleAddToCart = async () => {
+    if (!addDisabled && (await addSelectedToCart())) toast.success("Đã thêm sản phẩm vào giỏ hàng!")
   }
 
   const handleBuyNow = async () => {
-    if (!product || !selectedSize || !selectedColor || quantity <= 0) return
-
-    try {
-      const matchedVariant = product.variants.find(
-        (v) => v.optionValues["SIZE"] === selectedSize && v.optionValues["COLOR"] === selectedColor
-      )
-      if (!matchedVariant) {
-        toast.error("Vui lòng chọn đúng phân loại (Size/Color) có sẵn")
-        return
-      }
-      if (!matchedVariant.stock || matchedVariant.stock <= 0) {
-        toast.error("Phiên bản sản phẩm này đã hết hàng")
-        return
-      }
-      if (quantity > matchedVariant.stock) {
-        toast.error(`Chỉ còn lại ${matchedVariant.stock} sản phẩm cho lựa chọn này`)
-        return
-      }
-
-      // Add to cart using API and wait for it to complete
-      await dispatch(addItemAsync({
-        productVariantId: matchedVariant.variantId,
-        productDesignId: null as string | null, // No design ID for regular products
-        quantity: quantity,
-      })).unwrap()
-
-      // After successful add, find the item in the updated cart
-      // We need to use a small delay to ensure Redux state has updated
-      await new Promise(resolve => setTimeout(resolve, 200))
-      
-      // Find the newly added item in cart
-      const newItem = cartItems.find(item => 
-        item.productVariantId === matchedVariant.variantId &&
-        item.productDesignId === null
-      )
-      
-      if (newItem) {
-        // Redirect to checkout with only this item
-        router.push(`/checkout?items=${newItem.id}`)
-      } else {
-        // Fallback: just go to checkout without item filter
-        router.push('/checkout')
-      }
-    } catch (error) {
-      console.error('Failed to add item to cart:', error)
-      toast.error("Không thể thêm sản phẩm vào giỏ hàng")
-    }
+    if (addDisabled) return
+    const cartItemId = await addSelectedToCart()
+    if (cartItemId) router.push(`/checkout?items=${cartItemId}`)
   }
 
   const selectedVariant = useMemo(() => {
@@ -389,7 +325,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                       </DialogTrigger>
                       <DialogContent className="max-w-4xl max-h-[90vh] p-0">
                         <DialogTitle className="sr-only">
-                          {product.name} - Image {index + 1}
+                          {product.name} - Ảnh {index + 1}
                         </DialogTitle>
                         <img
                           src={image || "/placeholder.svg"}
@@ -441,16 +377,16 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 <div className="mt-2 flex flex-col gap-3 rounded-md border p-3 bg-card">
                   <div className="text-sm text-muted-foreground">
                     <span>
-                      ✨ Có mẫu thiết kế sẵn cho màu {selectedColor}.
+                      Mẫu này nhận in hình theo yêu cầu.
                     </span>
                   </div>
                   <div className="flex flex-col gap-2">
                     <p className="text-sm text-muted-foreground">
-                      Bạn có thể bắt đầu thiết kế với màu {selectedColor} này.
+                      Tải hình của bạn lên, canh vị trí trên áo màu {selectedColor} rồi đặt in từ 1 chiếc.
                     </p>
-                    <Link href={`/design?productId=${encodeURIComponent(id)}&productOptionValueId=${encodeURIComponent(filteredTemplates[0].productOptionValueId)}`} target="_blank">
+                    <Link href={`/design?productId=${encodeURIComponent(id)}&productOptionValueId=${encodeURIComponent(filteredTemplates[0].productOptionValueId)}`}>
                       <Button variant="default" className="w-full">
-                        Thiết kế ngay
+                        Tự thiết kế hình in
                       </Button>
                     </Link>
                   </div>
@@ -494,7 +430,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               </Select>
               {selectedColor && hasTemplatesForSelectedColor && (
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Màu này có mẫu thiết kế sẵn
+                  Màu này nhận in theo yêu cầu
                 </p>
               )}
             </div>
@@ -562,7 +498,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   variant="secondary"
                   disabled={addDisabled}
                 >
-                  Thanh toán ngay
+                  Mua ngay
                 </Button>
               </LoginRequiredPopover>
               <Button variant="outline" size="icon" onClick={handleShare}>

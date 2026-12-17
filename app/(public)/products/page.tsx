@@ -7,25 +7,23 @@ import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Select, SelectItem, SelectTrigger, SelectValue, SelectContent } from "@/components/ui/select"
 import { TreeSelect } from 'antd'
-import { ShoppingCart, Search, Filter, X, Loader2 } from "lucide-react"
-import { useRouter } from "next/navigation"
+import { Search, Filter, X, Loader2 } from "lucide-react"
+import Link from "next/link"
 import { ProductGridSkeleton } from "@/components/ui/loading/product-skeleton"
 import { searchProducts, type SearchProductsQuery } from "@/services/productService"
 import { getAll as getAllCategories } from "@/services/cartegoryServices"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
+import { errorText } from "@/lib/api"
 import { formatCurrency } from "../../../utils/format"
-import { useAppDispatch } from "@/redux/hooks"
-import { addItemAsync } from "@/redux/cartSlice"
 
-type PriceRange = 'all' | '200-400' | '400-600' | 'over-600'
+type PriceRange = 'all' | 'under-200' | '200-400' | '400-600' | 'over-600'
 type SortOption = 'newest' | 'oldest' | 'price-low' | 'price-high' | 'name-asc' | 'name-desc'
 
 export default function ProductsPage() {
-  const dispatch = useAppDispatch()
-  const router = useRouter()
   const [isLoading, setIsLoading] = useState(true)
   const [products, setProducts] = useState<any[]>([])
   const [totalPages, setTotalPages] = useState(1)
+  const [totalCount, setTotalCount] = useState(0)
   const [currentPage, setCurrentPage] = useState(1)
   const [error, setError] = useState<string | null>(null)
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | undefined>(undefined)
@@ -51,6 +49,8 @@ export default function ProductsPage() {
   // Calculate min/max price based on selected range
   const priceFilter = useMemo(() => {
     switch (priceRange) {
+      case 'under-200':
+        return { min: undefined, max: 200000 }
       case '200-400':
         return { min: 200000, max: 400000 }
       case '400-600':
@@ -99,6 +99,7 @@ export default function ProductsPage() {
       }
       
       const res = await searchProducts(query)
+      if (!res.success) throw new Error(errorText(res))
       const items = res.data?.items ?? []
       const mapped = items.map((p) => ({
         id: p.productId,
@@ -108,9 +109,11 @@ export default function ProductsPage() {
           min: p.minPrice,
           max: p.maxPrice,
         },
+        soldOut: p.stock <= 0,
       }))
       setProducts(mapped)
       setTotalPages(res.data?.totalPages ?? 1)
+      setTotalCount(res.data?.totalCount ?? 0)
     } catch (e) {
       console.error('Error loading products:', e)
       setError("Không thể tải danh sách sản phẩm. Vui lòng thử lại.")
@@ -165,7 +168,7 @@ export default function ProductsPage() {
       <div className="container mx-auto px-4 py-8">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-foreground mb-2">Sản Phẩm</h1>
-          <p className="text-muted-foreground">Khám phá các sản phẩm thời trang được thiết kế bởi AI và tạo riêng cho bạn</p>
+          <p className="text-muted-foreground">Áo, quần, đầm và phụ kiện cho mỗi ngày</p>
         </div>
 
         {/* Main Layout: Filter Sidebar (1/3) + Product List (2/3) */}
@@ -255,6 +258,22 @@ export default function ProductsPage() {
                         disabled={isLoading}
                       />
                       <label htmlFor="all-price" className="text-sm cursor-pointer">Tất cả</label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <input 
+                        type="radio" 
+                        id="under-200" 
+                        name="price" 
+                        value="under-200" 
+                        checked={priceRange === 'under-200'}
+                        onChange={(e) => {
+                          setPriceRange(e.target.value as PriceRange)
+                          setCurrentPage(1)
+                        }}
+                        className="rounded" 
+                        disabled={isLoading}
+                      />
+                      <label htmlFor="under-200" className="text-sm cursor-pointer">Dưới 200.000₫</label>
                     </div>
                     <div className="flex items-center space-x-2">
                       <input 
@@ -354,7 +373,7 @@ export default function ProductsPage() {
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
               <div>
                 <h2 className="text-xl font-semibold">
-                  {isLoading ? 'Đang tải...' : `Tìm thấy ${products.length} sản phẩm`}
+                  {isLoading ? 'Đang tải...' : `Tìm thấy ${totalCount} sản phẩm`}
                 </h2>
                 <p className="text-sm text-muted-foreground">
                   {hasActiveFilters 
@@ -397,16 +416,7 @@ export default function ProductsPage() {
                   {products.map((product) => (
                     <Card
                       key={product.id}
-                      className="overflow-hidden group hover:shadow-lg hover:-translate-y-0.5 hover:ring-1 hover:ring-primary/20 transition-all cursor-pointer"
-                      onClick={() => router.push(`/products/${product.id}`)}
-                      role="link"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault()
-                          router.push(`/products/${product.id}`)
-                        }
-                      }}
+                      className="relative pt-0 overflow-hidden group hover:shadow-lg hover:-translate-y-0.5 hover:ring-1 hover:ring-primary/20 transition-all"
                     >
                       <CardHeader className="p-0">
                         <div className="aspect-square relative">
@@ -415,11 +425,16 @@ export default function ProductsPage() {
                             alt={product.name}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />
+                          {product.soldOut && <Badge variant="destructive" className="absolute left-3 top-3">Hết hàng</Badge>}
                         </div>
                       </CardHeader>
                       <CardFooter className="flex justify-between items-start gap-3">
                         <div className="flex-1 min-w-0">
-                          <CardTitle className="text-lg truncate">{product.name}</CardTitle>
+                          <CardTitle className="text-lg truncate">
+                            <Link href={`/products/${product.id}`} title={product.name} className="after:absolute after:inset-0">
+                              {product.name}
+                            </Link>
+                          </CardTitle>
                           {product.priceRange && (
                             <CardDescription className="mt-1">
                               {formatCurrency(product.priceRange.min, 'VND', 'vi-VN')}
@@ -427,18 +442,6 @@ export default function ProductsPage() {
                             </CardDescription>
                           )}
                         </div>
-                        <Button
-                          variant="secondary"
-                          size="icon"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            router.push(`/products/${product.id}`)
-                          }}
-                          aria-label={`Xem chi tiết ${product.name}`}
-                          className="flex-shrink-0"
-                        >
-                          <ShoppingCart className="h-4 w-4" />
-                        </Button>
                       </CardFooter>
                     </Card>
                   ))}

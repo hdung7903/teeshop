@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { User, Lock, Save, Eye, EyeOff, CheckCircle, AlertCircle, Loader2 } from "lucide-react"
 import { useAppSelector, useAppDispatch } from "@/redux/hooks"
+import { setUser } from "@/redux/authSlice"
 import { updateUserInfo } from "@/services/userServices"
 import { changePassword } from "@/services/authServices"
 import type { UpdateUserInfoRequest } from "@/services/userServices"
@@ -28,8 +29,8 @@ export default function ProfilePage() {
   const [profileData, setProfileData] = useState({
     fullName: user?.fullName || "",
     email: user?.email || "",
-    phone: "",
-    bio: ""
+    phone: user?.phone || "",
+    bio: user?.bio || ""
   })
 
   // Password form state
@@ -57,15 +58,15 @@ export default function ProfilePage() {
     try {
       const updateData: UpdateUserInfoRequest = {
         fullName: profileData.fullName.trim(),
-        phone: profileData.phone.trim() || undefined,
-        bio: profileData.bio.trim() || undefined
+        phone: profileData.phone.trim(),
+        bio: profileData.bio.trim()
       }
       
       const response = await updateUserInfo(updateData)
       
-      if (response.success) {
+      if (response.success && response.data) {
+        dispatch(setUser(response.data))
         setProfileMessage({ type: 'success', text: 'Cập nhật thông tin thành công!' })
-        // TODO: Update user data in Redux store
       } else {
         const errorMessage = response.errors ? Object.values(response.errors).flat().join(', ') : 'Có lỗi xảy ra khi cập nhật thông tin.'
         setProfileMessage({ type: 'error', text: errorMessage })
@@ -89,8 +90,8 @@ export default function ProfilePage() {
       return
     }
     
-    if (passwordData.newPassword.length < 6) {
-      setPasswordMessage({ type: 'error', text: 'Mật khẩu mới phải có ít nhất 6 ký tự.' })
+    if (passwordData.newPassword.length < 8) {
+      setPasswordMessage({ type: 'error', text: 'Mật khẩu mới phải có ít nhất 8 ký tự.' })
       setIsPasswordLoading(false)
       return
     }
@@ -136,8 +137,8 @@ export default function ProfilePage() {
 
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
             {/* Profile Information */}
-            <Card className="shadow-lg border-0">
-              <CardHeader className="bg-gradient-to-r from-blue-50 to-indigo-50 border-b rounded-t-lg">
+            <Card className="shadow-lg border-0 pt-0 overflow-hidden">
+              <CardHeader className="bg-gradient-to-r from-blue-50 to-indigo-50 border-b py-5 rounded-t-lg">
                 <CardTitle className="flex items-center gap-2 text-xl">
                   <User className="h-6 w-6 text-blue-600" />
                   Thông Tin Hồ Sơ
@@ -224,8 +225,8 @@ export default function ProfilePage() {
             </Card>
 
             {/* Change Password */}
-            <Card className="shadow-lg border-0">
-              <CardHeader className="bg-gradient-to-r from-green-50 to-emerald-50 border-b rounded-t-lg">
+            <Card className="shadow-lg border-0 pt-0 overflow-hidden">
+              <CardHeader className="bg-gradient-to-r from-green-50 to-emerald-50 border-b py-5 rounded-t-lg">
                 <CardTitle className="flex items-center gap-2 text-xl">
                   <Lock className="h-6 w-6 text-green-600" />
                   Đổi Mật Khẩu
@@ -267,7 +268,7 @@ export default function ProfilePage() {
                         onChange={(e) => setPasswordData(prev => ({ ...prev, newPassword: e.target.value }))}
                         placeholder="Nhập mật khẩu mới"
                         required
-                        minLength={6}
+                        minLength={8}
                       />
                       <Button
                         type="button"
@@ -279,7 +280,7 @@ export default function ProfilePage() {
                         {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </Button>
                     </div>
-                    <p className="text-xs text-muted-foreground mt-1">Mật khẩu phải có ít nhất 6 ký tự</p>
+                    <p className="text-xs text-muted-foreground mt-1">Mật khẩu phải có ít nhất 8 ký tự</p>
                   </div>
                   
                   <div>

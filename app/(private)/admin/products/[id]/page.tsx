@@ -1,6 +1,5 @@
 "use client"
 import Link from "next/link"
-import Image from "next/image"
 import { notFound } from "next/navigation"
 import { AdminSidebar } from "@/components/admin/admin-sidebar"
 import {
@@ -23,7 +22,7 @@ import {
 import * as React from "react"
 import { getProductById } from "@/services/productService"
 import type { ProductDetail } from "@/types/product"
-import { formatCurrency } from "@/utils/format"
+import { formatCurrency, optionLabel } from "@/utils/format"
 
 type PageProps = { params: any }
 
@@ -119,14 +118,7 @@ export default function Page({ params }: PageProps) {
                     <div className="md:col-span-1">
                       {product.imageUrl ? (
                         <div className="relative aspect-square overflow-hidden rounded-md border bg-muted">
-                          <Image
-                            src={product.imageUrl}
-                            alt={product.name}
-                            fill
-                            sizes="(max-width: 768px) 100vw, 33vw"
-                            className="object-cover"
-                            priority
-                          />
+                          <img src={product.imageUrl} alt={product.name} className="absolute inset-0 h-full w-full object-cover" />
                         </div>
                       ) : (
                         <div className="flex aspect-square items-center justify-center rounded-md border text-sm text-muted-foreground">
@@ -189,13 +181,7 @@ export default function Page({ params }: PageProps) {
                                     <div className="flex gap-2">
                                       {value.images.map((img, i) => (
                                         <div key={img + i} className="relative h-12 w-12 overflow-hidden rounded border">
-                                          <Image 
-                                            src={img} 
-                                            alt={`${option.name} ${value.value}`} 
-                                            fill 
-                                            sizes="48px" 
-                                            className="object-cover" 
-                                          />
+                                          <img src={img} alt={`${option.name} ${value.value}`} className="absolute inset-0 h-full w-full object-cover" />
                                         </div>
                                       ))}
                                     </div>
@@ -238,7 +224,7 @@ export default function Page({ params }: PageProps) {
                             {Object.entries(variant.optionValues).map(([optionName, optionValue]) => (
                               <div key={optionName} className="flex items-center gap-1">
                                 <Badge variant="secondary" className="text-xs">
-                                  {optionName}: {optionValue}
+                                  {optionLabel(optionName)}: {optionValue}
                                 </Badge>
                               </div>
                             ))}

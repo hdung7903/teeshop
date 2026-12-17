@@ -1,20 +1,18 @@
-import type { ApiEnvelope } from './shared';
-
-export interface UserRoleBase {
-  roles: string[];
+export interface UserProfile {
+  id: string
+  email: string
+  fullName: string
+  phone: string
+  bio: string
+  roles: string[]
+  isBanned: boolean
 }
 
-export interface UserProfileBase extends UserRoleBase {
-  id: string;
-  email: string;
-  fullName: string;
-  tokenCount: number;
-  balance: number;
-  isBanned?: boolean;
+export interface UserSummary {
+  id: string
+  email: string
+  fullName: string
+  isBanned: boolean
+  role: "User" | "Administrator"
+  createdAt: string
 }
-
-export type UserProfile = UserProfileBase;
-
-export type GetProfileResponse = ApiEnvelope<UserProfile>;
-
-

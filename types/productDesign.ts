@@ -12,8 +12,7 @@ export interface ProductDesignTemplateRequest {
   designImageUrl: string;
 }
 
-export interface CreateOrUpdateProductDesignRequest {
-  productDesignId: string | null;
+export interface CreateProductDesignRequest {
   productId: string;
   productOptionValueId: string;
   name: string;
@@ -74,6 +73,5 @@ export interface ProductDesignDetail extends ProductDesignSummaryItem {
 
 export type GetProductDesignByIdResponse = ApiEnvelope<ProductDesignDetail>;
 export type DeleteProductDesignByIdResponse = ApiEnvelope<boolean>;
-export type GetProductDesignsByProductResponse = ApiEnvelope<ProductDesignSummaryItem[]>;
 
 

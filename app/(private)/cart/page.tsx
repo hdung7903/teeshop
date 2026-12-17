@@ -2,7 +2,6 @@
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Minus, Plus, Trash2, ShoppingBag, Loader2, Eye } from "lucide-react"
@@ -10,7 +9,7 @@ import Link from "next/link"
 import { useMemo, useEffect, useState, useCallback, useRef } from "react"
 import { useAppDispatch, useAppSelector } from "@/redux/hooks"
 import type { RootState } from "@/redux"
-import { fetchCartItems, deleteItemsAsync, clearError, updateItemQuantityAsync, updateItemQuantity } from "@/redux/cartSlice"
+import { fetchCartItems, deleteItemsAsync, updateItemQuantityAsync, updateItemQuantity } from "@/redux/cartSlice"
 import { formatCurrency } from "../../../utils/format"
 import { LoginRequiredPopover } from "@/components/ui/login-required-popover"
 import { useRouter } from "next/navigation"
@@ -21,7 +20,7 @@ export default function CartPage() {
   const router = useRouter()
   const { items: cartItems, loading, error } = useAppSelector((s: RootState) => s.cart)
   const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set())
-  const updateTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const updateTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>())
 
   // Fetch cart items on component mount
   useEffect(() => {
@@ -44,27 +43,6 @@ export default function CartPage() {
       }
     }
   }, [cartItems])
-
-  // Handle cart errors and show toast notifications
-  useEffect(() => {
-    if (error && error.includes('Unable to update quantity')) {
-      toast.warning('Không thể cập nhật số lượng. Đã khôi phục số lượng gốc.')
-      dispatch(clearError())
-    } else if (error && error.includes('Failed to update item')) {
-      toast.error('Không thể cập nhật giỏ hàng. Vui lòng thử lại.')
-      dispatch(clearError())
-    }
-  }, [error, dispatch])
-
-  // Clear error and timeout when component unmounts
-  useEffect(() => {
-    return () => {
-      dispatch(clearError())
-      if (updateTimeoutRef.current) {
-        clearTimeout(updateTimeoutRef.current)
-      }
-    }
-  }, [dispatch])
 
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
@@ -122,23 +100,16 @@ export default function CartPage() {
     }
     
     // Clear any pending timeout
-    if (updateTimeoutRef.current) {
-      clearTimeout(updateTimeoutRef.current)
-    }
+    clearTimeout(updateTimers.current.get(cartItemId))
     
     // Optimistic update for immediate UI feedback
     dispatch(updateItemQuantity({ cartItemId, quantity: newQuantity }))
     
     // Debounced server update to prevent rapid API calls
-    updateTimeoutRef.current = setTimeout(() => {
-      dispatch(updateItemQuantityAsync({ 
-        cartItemId, 
-        productVariantId: item.productVariantId,
-        productDesignId: item.productDesignId ?? null,
-        quantity: newQuantity,
-        originalQuantity: item.quantity // Pass original quantity for recovery
-      }))
-    }, 500) // 500ms debounce
+    updateTimers.current.set(cartItemId, setTimeout(async () => {
+      const result = await dispatch(updateItemQuantityAsync({ cartItemId, quantity: newQuantity }))
+      if (updateItemQuantityAsync.rejected.match(result)) toast.error(result.error.message ?? "Không thể cập nhật số lượng")
+    }, 500))
   }, [cartItems, dispatch])
 
   const subtotal = useMemo(() => {
@@ -203,14 +174,14 @@ export default function CartPage() {
             </p>
           </div>
 
-          {loading ? (
+          {loading && cartItems.length === 0 ? (
             <Card className="text-center py-12">
               <CardContent>
                 <Loader2 className="h-16 w-16 mx-auto text-muted-foreground mb-4 animate-spin" />
                 <h2 className="text-xl font-semibold mb-2">Đang tải giỏ hàng...</h2>
               </CardContent>
             </Card>
-          ) : error ? (
+          ) : error && cartItems.length === 0 ? (
             <Card className="text-center py-12">
               <CardContent>
                 <ShoppingBag className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
@@ -380,7 +351,7 @@ export default function CartPage() {
                       <span className="text-primary">{formatCurrency(total, 'VND', 'vi-VN')}</span>
                     </div>
                     <p className="text-xs text-muted-foreground text-center">
-                      * Giá trên chưa bao gồm chi phí vận chuyển.
+                      Miễn phí vận chuyển toàn quốc
                     </p>
                     <LoginRequiredPopover action="tiến hành thanh toán">
                       <Button 

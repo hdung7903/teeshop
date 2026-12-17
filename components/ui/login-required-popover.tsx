@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { LogIn } from "lucide-react"
 import Link from "next/link"
+import { loginUrl } from "@/lib/safe-next"
 import { useAppSelector } from "@/redux/hooks"
 
 interface LoginRequiredPopoverProps {
@@ -14,7 +15,7 @@ interface LoginRequiredPopoverProps {
   onAction?: () => void
 }
 
-export function LoginRequiredPopover({ children, action = "add items to cart", className, onAction }: LoginRequiredPopoverProps) {
+export function LoginRequiredPopover({ children, action = "thêm vào giỏ hàng", className, onAction }: LoginRequiredPopoverProps) {
   const [open, setOpen] = useState(false)
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated)
 
@@ -58,7 +59,7 @@ export function LoginRequiredPopover({ children, action = "add items to cart", c
             <Button variant="outline" className="flex-1" onClick={() => setOpen(false)}>
               Hủy
             </Button>
-            <Link href="/auth/login" className="flex-1">
+            <Link href={open ? loginUrl() : "/auth/login"} className="flex-1">
               <Button className="w-full">
                 <LogIn className="h-4 w-4 mr-2" />
                 Đăng Nhập

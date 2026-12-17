@@ -22,7 +22,8 @@ import { Spinner } from "@/components/ui/spinner"
 import * as React from "react"
 import { getProductDesignById } from "@/services/productDesignServices"
 import type { ProductDesignDetail } from "@/types/productDesign"
-import { useAppSelector } from "@/redux/hooks"
+import { errorText } from "@/lib/api"
+import { optionLabel } from "@/utils/format"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { 
@@ -33,7 +34,6 @@ import {
   ArrowLeft,
   Download
 } from "lucide-react"
-import { jsPDF } from "jspdf"
 import { toast } from "sonner"
 
 interface PageProps {
@@ -45,8 +45,6 @@ interface PageProps {
 
 export default function AdminDesignDetailPage({ params }: PageProps) {
   const router = useRouter()
-  const { isAuthenticated, user, tokens, isLoading } = useAppSelector((state) => state.auth)
-  
   const [design, setDesign] = React.useState<ProductDesignDetail | null>(null)
   const [loading, setLoading] = React.useState(true)
   const [error, setError] = React.useState<string | null>(null)
@@ -54,47 +52,16 @@ export default function AdminDesignDetailPage({ params }: PageProps) {
   // Unwrap params using React.use()
   const { id: orderId, designId } = React.use(params)
 
-  // Check authentication and redirect if needed
   React.useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      router.push('/auth/login?next=/admin/orders')
-      return
-    }
-    
-    if (!isLoading && user && !user.roles?.includes('Administrator')) {
-      router.push('/unauthorized')
-      return
-    }
-  }, [isAuthenticated, user, isLoading, router])
-
-  // Fetch design details
-  React.useEffect(() => {
-    const fetchDesign = async () => {
-      if (!isAuthenticated || !tokens?.accessToken) return
-      
-      try {
-        setLoading(true)
-        setError(null)
-        
-        const response = await getProductDesignById(designId)
-        
-        if (response.success && response.data) {
-          setDesign(response.data)
-        } else {
-          setError('Không thể tải thông tin thiết kế')
-        }
-      } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : 'Có lỗi xảy ra'
-        setError(errorMessage)
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    if (isAuthenticated && tokens?.accessToken) {
-      fetchDesign()
-    }
-  }, [designId, isAuthenticated, tokens])
+    let active = true
+    getProductDesignById(designId).then((res) => {
+      if (!active) return
+      setDesign(res.data ?? null)
+      setError(res.success ? null : errorText(res))
+      setLoading(false)
+    })
+    return () => { active = false }
+  }, [designId])
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('vi-VN', {
@@ -106,258 +73,68 @@ export default function AdminDesignDetailPage({ params }: PageProps) {
     })
   }
 
-  // Function to remove Vietnamese diacritics and special characters
-  const removeVietnameseTones = (str: string): string => {
-    str = str.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    str = str.replace(/đ/g, 'd').replace(/Đ/g, 'D')
-    str = str.replace(/[^a-zA-Z0-9\s]/g, '')
-    str = str.replace(/\s+/g, '_')
-    return str
+  // Font mặc định của jsPDF không có dấu tiếng Việt.
+  const plain = (text: string) =>
+    text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D")
+
+  // Đổi về PNG để giữ nền trong suốt, jsPDF không đọc tốt WebP.
+  const toPng = async (url: string) => {
+    const image = new Image()
+    image.src = url
+    await image.decode()
+    const canvas = document.createElement("canvas")
+    canvas.width = image.naturalWidth
+    canvas.height = image.naturalHeight
+    canvas.getContext("2d")!.drawImage(image, 0, 0)
+    return { data: canvas.toDataURL("image/png"), width: canvas.width, height: canvas.height }
   }
 
-  // Function to load image as base64
-  const loadImageAsBase64 = async (url: string): Promise<string> => {
-    try {
-      const response = await fetch(url)
-      const blob = await response.blob()
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader()
-        reader.onloadend = () => resolve(reader.result as string)
-        reader.onerror = reject
-        reader.readAsDataURL(blob)
-      })
-    } catch (error) {
-      console.error('Error loading image:', error)
-      return ''
-    }
-  }
-
-  // Function to export design as PDF
+  /** Phiếu in cho xưởng: trang đầu là thông tin, sau đó mỗi mặt áo và mỗi hình gốc một trang. */
   const exportDesignToPDF = async () => {
     if (!design) return
-
+    const toastId = toast.loading("Đang tạo file PDF...")
     try {
-      toast.info('Đang tạo file PDF...')
-      
-      const pdf = new jsPDF({
-        orientation: 'portrait',
-        unit: 'mm',
-        format: 'a4'
-      })
-
+      const { jsPDF } = await import("jspdf")
+      const pdf = new jsPDF({ unit: "mm", format: "a4", compress: true })
       const pageWidth = pdf.internal.pageSize.getWidth()
       const pageHeight = pdf.internal.pageSize.getHeight()
       const margin = 20
-      const contentWidth = pageWidth - (margin * 2)
-      
-      // Page 1: Design Information
-      pdf.setFontSize(24)
-      pdf.setFont('helvetica', 'bold')
-      pdf.text('DESIGN INFORMATION', pageWidth / 2, 30, { align: 'center' })
-      
-      pdf.setFontSize(12)
-      pdf.setFont('helvetica', 'normal')
-      
-      let yPos = 50
-      
-      // Design Name
-      pdf.setFont('helvetica', 'bold')
-      pdf.text('Design Name:', margin, yPos)
-      pdf.setFont('helvetica', 'normal')
-      // Remove Vietnamese tones for PDF text
-      pdf.text(removeVietnameseTones(design.name), margin + 40, yPos)
-      yPos += 10
-      
-      // Product Name
-      pdf.setFont('helvetica', 'bold')
-      pdf.text('Product:', margin, yPos)
-      pdf.setFont('helvetica', 'normal')
-      pdf.text(removeVietnameseTones(design.product.name), margin + 40, yPos)
-      yPos += 10
-      
-      // Product Variant
-      pdf.setFont('helvetica', 'bold')
-      pdf.text('Variant:', margin, yPos)
-      pdf.setFont('helvetica', 'normal')
-      pdf.text(`${removeVietnameseTones(design.productOptionValueDetail.optionName)}: ${removeVietnameseTones(design.productOptionValueDetail.value)}`, margin + 40, yPos)
-      yPos += 10
-      
-      // Quantity (assuming quantity = 1 for design preview)
-      pdf.setFont('helvetica', 'bold')
-      pdf.text('Quantity:', margin, yPos)
-      pdf.setFont('helvetica', 'normal')
-      pdf.text('1', margin + 40, yPos)
-      yPos += 15
-      
-      // Separator line
-      pdf.setDrawColor(200)
-      pdf.line(margin, yPos, pageWidth - margin, yPos)
-      yPos += 15
-      
-      // Design Details
-      pdf.setFontSize(14)
-      pdf.setFont('helvetica', 'bold')
-      pdf.text('Design Details:', margin, yPos)
-      yPos += 10
-      
-      pdf.setFontSize(11)
-      pdf.setFont('helvetica', 'normal')
-      pdf.text(`Created: ${formatDate(design.createdAt)}`, margin, yPos)
-      yPos += 7
-      pdf.text(`Last Modified: ${formatDate(design.lastModifiedAt)}`, margin, yPos)
-      yPos += 7
-      pdf.text(`Print Areas: ${design.templates.length}`, margin, yPos)
-      yPos += 7
-      pdf.text(`Icons Used: ${design.icons.length}`, margin, yPos)
-      yPos += 15
-      
-      // Add product image if available
-      if (design.product.imageUrl) {
-        try {
-          const imgData = await loadImageAsBase64(design.product.imageUrl)
-          if (imgData) {
-            const imgWidth = 60
-            const imgHeight = 60
-            pdf.addImage(imgData, 'JPEG', margin, yPos, imgWidth, imgHeight)
-            yPos += imgHeight + 10
-          }
-        } catch (error) {
-          console.error('Error adding product image:', error)
-        }
-      }
 
-      // Pages 2+: Design Templates (one per area)
-      for (let i = 0; i < design.templates.length; i++) {
-        const template = design.templates[i]
-        
-        // Add new page for each template
+      pdf.setFontSize(20)
+      pdf.text("PHIEU IN AO", pageWidth / 2, 30, { align: "center" })
+      pdf.setFontSize(12)
+      const { optionName, value } = design.productOptionValueDetail
+      const info = [
+        `Thiet ke: ${plain(design.name)}`,
+        `San pham: ${plain(design.product.name)}`,
+        `${plain(optionLabel(optionName))}: ${plain(value)}`,
+        `Ngay tao: ${new Date(design.createdAt).toLocaleDateString("vi-VN")}`,
+        `So mat in: ${design.templates.length}`,
+        `So hinh: ${design.icons.length}`,
+        `Ma thiet ke: ${design.id}`,
+      ]
+      info.forEach((line, n) => pdf.text(line, margin, 50 + n * 9))
+
+      const pages = [
+        ...design.templates.map((t) => ({ title: `Mat in: ${plain(t.printAreaName)}`, url: t.designImageUrl })),
+        ...design.icons.map((icon, n) => ({ title: `Hinh ${n + 1}/${design.icons.length}`, url: icon.imageUrl })),
+      ]
+      for (const page of pages) {
+        const image = await toPng(page.url)
+        const scale = Math.min((pageWidth - margin * 2) / image.width, (pageHeight - 70) / image.height)
+        const width = image.width * scale
         pdf.addPage()
-        yPos = 30
-        
-        // Template header
-        pdf.setFontSize(18)
-        pdf.setFont('helvetica', 'bold')
-        pdf.text(`Print Area: ${removeVietnameseTones(template.printAreaName)}`, pageWidth / 2, yPos, { align: 'center' })
-        yPos += 15
-        
-        // Template info
-        pdf.setFontSize(11)
-        pdf.setFont('helvetica', 'normal')
-        pdf.text(`Template ID: ${template.templateId}`, margin, yPos)
-        yPos += 15
-        
-        // Separator
-        pdf.setDrawColor(200)
-        pdf.line(margin, yPos, pageWidth - margin, yPos)
-        yPos += 15
-        
-        // Design image for this area
-        pdf.setFontSize(12)
-        pdf.setFont('helvetica', 'bold')
-        pdf.text('Design:', margin, yPos)
-        yPos += 10
-        
-        try {
-          const designImgData = await loadImageAsBase64(template.designImageUrl)
-          if (designImgData) {
-            // Calculate image dimensions to fit page
-            const maxImgWidth = contentWidth
-            const maxImgHeight = 120
-            
-            pdf.addImage(designImgData, 'PNG', margin, yPos, maxImgWidth, maxImgHeight)
-            yPos += maxImgHeight + 15
-          }
-        } catch (error) {
-          console.error('Error adding template design image:', error)
-          pdf.setFont('helvetica', 'italic')
-          pdf.text('Unable to load design image', margin, yPos)
-          yPos += 10
-        }
+        pdf.setFontSize(16)
+        pdf.text(page.title, pageWidth / 2, 25, { align: "center" })
+        pdf.setFontSize(10)
+        pdf.text(`Kich thuoc goc: ${image.width} x ${image.height} px`, pageWidth / 2, 32, { align: "center" })
+        pdf.addImage(image.data, "PNG", (pageWidth - width) / 2, 40, width, image.height * scale)
       }
-      
-      // Add icons section - one icon per page (after all templates)
-      if (design.icons.length > 0) {
-        for (let j = 0; j < design.icons.length; j++) {
-          const icon = design.icons[j]
-          
-          // Add new page for each icon
-          pdf.addPage()
-          yPos = 30
-          
-          // Icon header
-          pdf.setFontSize(18)
-          pdf.setFont('helvetica', 'bold')
-          pdf.text(`Icon ${j + 1} of ${design.icons.length}`, pageWidth / 2, yPos, { align: 'center' })
-          yPos += 10
-          
-          pdf.setFontSize(11)
-          pdf.setFont('helvetica', 'normal')
-          pdf.text(`Icon ID: ${icon.id}`, pageWidth / 2, yPos, { align: 'center' })
-          yPos += 15
-          
-          // Separator
-          pdf.setDrawColor(200)
-          pdf.line(margin, yPos, pageWidth - margin, yPos)
-          yPos += 20
-          
-          // Display large icon centered on page
-          try {
-            const iconImgData = await loadImageAsBase64(icon.imageUrl)
-            if (iconImgData) {
-              // Create temp image to get dimensions
-              const tempImg = new Image()
-              tempImg.src = iconImgData
-              
-              await new Promise((resolve) => {
-                tempImg.onload = resolve
-              })
-              
-              const imgWidth = tempImg.width
-              const imgHeight = tempImg.height
-              const aspectRatio = imgWidth / imgHeight
-              
-              // Calculate max size to fit page (leave margins)
-              const maxWidth = contentWidth
-              const maxHeight = pageHeight - yPos - margin - 20 // Leave space for header and bottom margin
-              
-              let finalWidth = maxWidth
-              let finalHeight = finalWidth / aspectRatio
-              
-              // If height is too large, scale based on height instead
-              if (finalHeight > maxHeight) {
-                finalHeight = maxHeight
-                finalWidth = finalHeight * aspectRatio
-              }
-              
-              // Center the image horizontally
-              const xPos = (pageWidth - finalWidth) / 2
-              
-              // Add image with proper aspect ratio (no cropping)
-              pdf.addImage(iconImgData, 'PNG', xPos, yPos, finalWidth, finalHeight)
-              
-              // Add caption below image
-              const captionYPos = yPos + finalHeight + 10
-              pdf.setFontSize(10)
-              pdf.setFont('helvetica', 'italic')
-              pdf.text(`Original size: ${imgWidth}x${imgHeight}px`, pageWidth / 2, captionYPos, { align: 'center' })
-            }
-          } catch (error) {
-            console.error('Error adding icon image:', error)
-            pdf.setFont('helvetica', 'italic')
-            pdf.text('Unable to load icon image', pageWidth / 2, yPos + 50, { align: 'center' })
-          }
-        }
-      }
-      
-      // Save PDF with Vietnamese-safe filename
-      const sanitizedName = removeVietnameseTones(design.name)
-      const fileName = `Design_${sanitizedName}_${new Date().getTime()}.pdf`
-      pdf.save(fileName)
-      
-      toast.success('Đã tải xuống file PDF thành công!')
+      pdf.save(`${plain(design.name).replace(/[^a-zA-Z0-9]+/g, "_")}.pdf`)
+      toast.success("Đã tải file PDF", { id: toastId })
     } catch (error) {
-      console.error('Error generating PDF:', error)
-      toast.error('Có lỗi xảy ra khi tạo file PDF')
+      console.error("Không tạo được PDF:", error)
+      toast.error("Không tạo được file PDF", { id: toastId })
     }
   }
 
@@ -481,7 +258,7 @@ export default function AdminDesignDetailPage({ params }: PageProps) {
                         {design.product.description}
                       </p>
                       <Badge variant="secondary">
-                        {design.productOptionValueDetail.optionName}: {design.productOptionValueDetail.value}
+                        {optionLabel(design.productOptionValueDetail.optionName)}: {design.productOptionValueDetail.value}
                       </Badge>
                     </div>
                   </div>
@@ -514,9 +291,6 @@ export default function AdminDesignDetailPage({ params }: PageProps) {
                           </div>
                           <div className="mt-2">
                             <p className="font-medium">{template.printAreaName}</p>
-                            <p className="text-sm text-muted-foreground">
-                              Template ID: {template.templateId}
-                            </p>
                           </div>
                         </div>
                       ))}
@@ -531,7 +305,7 @@ export default function AdminDesignDetailPage({ params }: PageProps) {
                   <CardHeader>
                     <CardTitle className="flex items-center">
                       <ImageIcon className="mr-2 h-5 w-5" />
-                      Biểu tượng đã sử dụng ({design.icons.length})
+                      Hình cần in ({design.icons.length})
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
@@ -586,14 +360,14 @@ export default function AdminDesignDetailPage({ params }: PageProps) {
                   <Separator />
 
                   <div>
-                    <p className="text-sm text-muted-foreground mb-1">Design ID</p>
+                    <p className="text-sm text-muted-foreground mb-1">Mã thiết kế</p>
                     <p className="text-xs font-mono break-all">{design.id}</p>
                   </div>
 
                   <Separator />
 
                   <div>
-                    <p className="text-sm text-muted-foreground mb-1">Product ID</p>
+                    <p className="text-sm text-muted-foreground mb-1">Mã sản phẩm</p>
                     <p className="text-xs font-mono break-all">{design.productId}</p>
                   </div>
 
@@ -612,10 +386,10 @@ export default function AdminDesignDetailPage({ params }: PageProps) {
 
                   <div>
                     <p className="text-sm text-muted-foreground mb-1">
-                      Biểu tượng
+                      Hình cần in
                     </p>
                     <p className="text-sm font-medium">
-                      {design.icons.length} biểu tượng
+                      {design.icons.length} hình
                     </p>
                   </div>
                 </CardContent>

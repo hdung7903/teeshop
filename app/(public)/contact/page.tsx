@@ -1,17 +1,13 @@
 import type { Metadata } from "next"
-import { Button } from "@/components/ui/button"
+import { ContactForm } from "@/components/contact-form"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
 import { Mail, Phone, MapPin, Clock, Send, Sparkles, MessageCircle } from "lucide-react"
 
 export const metadata: Metadata = {
   title: "Liên Hệ - TEECRAFT",
-  description: "Liên hệ với TEECRAFT để được hỗ trợ về thiết kế áo thun cá nhân hóa, công nghệ AI và các dịch vụ thời trang tùy chỉnh.",
-  keywords: "TEECRAFT, liên hệ, hỗ trợ khách hàng, thiết kế áo thun, AI, thời trang tùy chỉnh",
+  description: "Liên hệ TEECRAFT để được hỗ trợ về đơn hàng, size, đổi trả và in áo theo yêu cầu.",
+  keywords: "TEECRAFT, liên hệ, hỗ trợ khách hàng, đơn hàng, đổi trả, in áo theo yêu cầu",
 }
 
 export default function ContactPage() {
@@ -26,7 +22,7 @@ export default function ContactPage() {
           <div className="text-center mb-16">
             <Badge className="mb-6 bg-gradient-to-r from-green-600 to-yellow-500 text-white border-none px-6 py-2 text-sm font-medium">
               <MessageCircle className="h-4 w-4 mr-2" />
-              Hỗ Trợ Khách Hàng 24/7
+              Hỗ Trợ Khách Hàng
             </Badge>
             <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-green-700 via-green-600 to-yellow-600 bg-clip-text text-transparent leading-tight font-[family-name:var(--font-playfair)] tracking-wide antialiased">
               Liên Hệ Với TEECRAFT
@@ -46,46 +42,10 @@ export default function ContactPage() {
                   </div>
                   <CardTitle className="text-2xl font-[family-name:var(--font-playfair)] tracking-wide">Gửi Tin Nhắn Cho Chúng Tôi</CardTitle>
                 </div>
-                <CardDescription className="text-base">Điền vào biểu mẫu bên dưới và chúng tôi sẽ liên hệ lại với bạn</CardDescription>
+                <CardDescription className="text-base">Điền nội dung bên dưới, chúng tôi sẽ soạn sẵn email để bạn gửi đi</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-5">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="firstName" className="text-base font-medium">Tên</Label>
-                    <Input id="firstName" className="mt-2 h-11" />
-                  </div>
-                  <div>
-                    <Label htmlFor="lastName" className="text-base font-medium">Họ</Label>
-                    <Input id="lastName" className="mt-2 h-11" />
-                  </div>
-                </div>
-                <div>
-                  <Label htmlFor="email" className="text-base font-medium">Email</Label>
-                  <Input id="email" type="email" className="mt-2 h-11" />
-                </div>
-                <div>
-                  <Label htmlFor="subject" className="text-base font-medium">Chủ Đề</Label>
-                  <Select>
-                    <SelectTrigger className="mt-2 h-11">
-                      <SelectValue placeholder="Chọn chủ đề" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="general">Câu Hỏi Chung</SelectItem>
-                      <SelectItem value="support">Hỗ Trợ Kỹ Thuật</SelectItem>
-                      <SelectItem value="billing">Câu Hỏi Thanh Toán</SelectItem>
-                      <SelectItem value="partnership">Hợp Tác</SelectItem>
-                      <SelectItem value="feedback">Phản Hồi</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label htmlFor="message" className="text-base font-medium">Tin Nhắn</Label>
-                  <Textarea id="message" placeholder="Hãy cho chúng tôi biết cách chúng tôi có thể giúp bạn..." rows={6} className="mt-2" />
-                </div>
-                <Button className="w-full h-12 bg-gradient-to-r from-green-600 to-yellow-500 hover:from-green-700 hover:to-yellow-600 text-white font-semibold text-base shadow-lg hover:shadow-xl transition-all">
-                  <Send className="h-5 w-5 mr-2" />
-                  Gửi Tin Nhắn
-                </Button>
+              <CardContent>
+                <ContactForm email="teecraft942025@gmail.com" />
               </CardContent>
             </Card>
 
@@ -166,28 +126,28 @@ export default function ContactPage() {
                   <div className="p-4 bg-gradient-to-br from-green-50 to-white rounded-xl border border-green-100">
                     <p className="font-semibold text-gray-900 mb-2 flex items-start gap-2">
                       <span className="text-green-600 font-bold">Q:</span>
-                      <span>Thiết kế được tạo ra trong bao lâu?</span>
+                      <span>Bao lâu thì tôi nhận được hàng?</span>
                     </p>
                     <p className="text-gray-700 ml-6">
-                      Hầu hết các thiết kế được tạo ra trong vòng 30-60 giây bằng công nghệ AI của TEECRAFT.
+                      Hàng có sẵn giao trong 2-4 ngày. Áo in theo yêu cầu cần thêm 1-2 ngày để in.
                     </p>
                   </div>
                   <div className="p-4 bg-gradient-to-br from-yellow-50 to-white rounded-xl border border-yellow-100">
                     <p className="font-semibold text-gray-900 mb-2 flex items-start gap-2">
                       <span className="text-yellow-600 font-bold">Q:</span>
-                      <span>Bạn hỗ trợ những định dạng ảnh nào?</span>
+                      <span>Tôi có thể in hình của mình lên áo không?</span>
                     </p>
                     <p className="text-gray-700 ml-6">
-                      Chúng tôi hỗ trợ các định dạng JPG, PNG, GIF và WebP với kích thước tối đa 10MB.
+                      Có. Bạn tải ảnh JPG, PNG, GIF hoặc WebP (tối đa 4MB) lên trang in áo, nên dùng PNG nền trong để hình in đẹp nhất.
                     </p>
                   </div>
                   <div className="p-4 bg-gradient-to-br from-amber-50 to-white rounded-xl border border-amber-100">
                     <p className="font-semibold text-gray-900 mb-2 flex items-start gap-2">
                       <span className="text-amber-600 font-bold">Q:</span>
-                      <span>Tôi có thể chỉnh sửa thiết kế đã tạo không?</span>
+                      <span>Tôi có thể huỷ đơn hàng không?</span>
                     </p>
                     <p className="text-gray-700 ml-6">
-                      Có! Bạn có thể tùy chỉnh màu sắc, hoa văn và vị trí sau khi tạo thiết kế.
+                      Có, bạn tự huỷ được trong mục Đơn hàng của tôi khi đơn còn ở trạng thái chờ xác nhận.
                     </p>
                   </div>
                 </CardContent>

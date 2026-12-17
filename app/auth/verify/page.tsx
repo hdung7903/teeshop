@@ -13,64 +13,31 @@ export default function VerifyEmailPage() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const dispatch = useAppDispatch()
-  const { isLoading, error, isAuthenticated, user, isBootstrapping } = useAppSelector((s) => s.auth)
+  const { isLoading, error } = useAppSelector((s) => s.auth)
   const presetEmail = searchParams.get("email") ?? ""
 
-  const [email, setEmail] = useState("")
+  const email = presetEmail
   const [code, setCode] = useState("")
   const [success, setSuccess] = useState(false)
   const [emailSent, setEmailSent] = useState(false)
   const [cooldownTime, setCooldownTime] = useState(0)
   const hasInitializedRef = useRef(false) // Prevent double sending in strict mode
 
-  // Redirect authenticated users away from verify page (optional - may want to allow verified users to re-verify)
-  // Uncomment if you want to redirect authenticated users
-  // useEffect(() => {
-  //   if (isBootstrapping) return
-  //   if (isAuthenticated && user) {
-  //     console.log('👤 User already authenticated, redirecting from verify page...')
-  //     if (user.roles?.includes('Administrator')) {
-  //       router.replace('/admin/dashboard')
-  //     } else {
-  //       router.replace('/')
-  //     }
-  //   }
-  // }, [isAuthenticated, user, isBootstrapping, router])
-
-  // Initialize email from localStorage or query params (only once)
   useEffect(() => {
     dispatch(clearError())
-    
-    // Prefer email from localStorage, fallback to query param
-    try {
-      const saved = typeof window !== 'undefined' ? window.localStorage.getItem('pendingVerificationEmail') : null
-      const emailValue = saved || presetEmail
-      
-      if (emailValue && !hasInitializedRef.current) {
-        setEmail(emailValue)
-        
-        // Mark as initialized and send verification immediately
-        hasInitializedRef.current = true
-        dispatch(requestEmailVerificationAction({ email: emailValue }))
-          .then(() => {
-            setEmailSent(true)
-            setCooldownTime(60)
-          })
-      } else if (emailValue) {
-        setEmail(emailValue)
-      }
-    } catch {
-      if (presetEmail && !hasInitializedRef.current) {
-        setEmail(presetEmail)
-        hasInitializedRef.current = true
-        dispatch(requestEmailVerificationAction({ email: presetEmail }))
-          .then(() => {
-            setEmailSent(true)
-            setCooldownTime(60)
-          })
-      }
+    if (!presetEmail || hasInitializedRef.current) return
+    hasInitializedRef.current = true
+    sendCode()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const sendCode = async () => {
+    const result = await dispatch(requestEmailVerificationAction({ email }))
+    if (requestEmailVerificationAction.fulfilled.match(result)) {
+      setEmailSent(true)
+      setCooldownTime(60)
     }
-  }, []) // Empty deps - run once on mount only
+  }
 
   // Cooldown timer
   useEffect(() => {
@@ -91,11 +58,8 @@ export default function VerifyEmailPage() {
     }
   }
 
-  const onResend = async () => {
-    if (!email || cooldownTime > 0) return
-    await dispatch(requestEmailVerificationAction({ email }))
-    setEmailSent(true) // Đánh dấu đã gửi email
-    setCooldownTime(60) // Reset cooldown 60 giây
+  const onResend = () => {
+    if (email && cooldownTime === 0) sendCode()
   }
 
   return (

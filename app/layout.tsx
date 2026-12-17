@@ -44,7 +44,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'),
   title: "TeeCraft - Every Shirt Tells A Story",
   description:
-  "Nền tảng cách mạng hóa thời trang với công nghệ AI. Tạo và thiết kế những bộ trang phục độc đáo của riêng bạn với TEECRAFT - biến ý tưởng thành hiện thực.",
+  "Thời trang nam nữ mặc hằng ngày và dịch vụ in áo thun theo yêu cầu. Giao hàng toàn quốc, thanh toán khi nhận hàng hoặc chuyển khoản.",
   generator: "hdung7903",
   icons: [
     {
@@ -61,14 +61,14 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: "TeeCraft - Every Shirt Tells A Story",
-    description: "Nền tảng cách mạng hóa thời trang với công nghệ AI. Tạo và thiết kế những bộ trang phục độc đáo của riêng bạn với TEECRAFT - biến ý tưởng thành hiện thực.",
+    description: "Thời trang nam nữ mặc hằng ngày và dịch vụ in áo thun theo yêu cầu. Giao hàng toàn quốc, thanh toán khi nhận hàng hoặc chuyển khoản.",
     images: ["/branch.png"],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
     title: "TeeCraft - Every Shirt Tells A Story",
-    description: "Nền tảng cách mạng hóa thời trang với công nghệ AI. Tạo và thiết kế những bộ trang phục độc đáo của riêng bạn với TEECRAFT - biến ý tưởng thành hiện thực.",
+    description: "Thời trang nam nữ mặc hằng ngày và dịch vụ in áo thun theo yêu cầu. Giao hàng toàn quốc, thanh toán khi nhận hàng hoặc chuyển khoản.",
     images: ["/branch.png"],
   },
 };
@@ -79,7 +79,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning={true}>
+    <html lang="vi" suppressHydrationWarning={true}>
       <body
         className={`font-sans ${inter.variable} ${jetbrainsMono.variable} ${poppins.variable} ${robotoMono.variable} ${playfairDisplay.variable}`}
         suppressHydrationWarning={true}

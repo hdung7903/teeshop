@@ -1,4 +1,4 @@
-import { AdminGuard } from '@/components/admin/admin-guard'
+import { AuthGuard } from '@/components/auth/auth-guard'
 import { SidebarProvider } from '@/components/ui/sidebar'
 
 export default function AdminLayout({
@@ -7,10 +7,10 @@ export default function AdminLayout({
   children: React.ReactNode
 }) {
   return (
-    <AdminGuard>
+    <AuthGuard admin>
       <SidebarProvider>
         {children}
       </SidebarProvider>
-    </AdminGuard>
+    </AuthGuard>
   )
 }

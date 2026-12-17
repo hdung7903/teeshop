@@ -1,45 +1,20 @@
-'use client'
+"use client"
 
-import { useEffect, useRef } from 'react'
-import { useRouter, usePathname } from 'next/navigation'
-import { useSelector } from 'react-redux'
-import { RootState } from '@/redux'
+import { useEffect } from "react"
+import { usePathname, useRouter } from "next/navigation"
+import { getSafeNext } from "@/lib/safe-next"
+import { useAppSelector } from "@/redux/hooks"
 
-/**
- * GuestLayout - Chuyển hướng người dùng đã đăng nhập về trang chủ
- * Các trang auth (login, register, ...) chỉ dành cho khách
- */
-export default function AuthLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+/** Các trang đăng nhập/đăng ký chỉ dành cho khách; ai đăng nhập rồi thì chuyển đi. */
+export default function AuthLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
-  const { user, isAuthenticated, isBootstrapping } = useSelector((state: RootState) => state.auth)
-  const hasRedirected = useRef(false)
+  const user = useAppSelector((state) => state.auth.user)
 
   useEffect(() => {
-    // Chờ bootstrap hoàn tất
-    if (isBootstrapping) {
-      return
-    }
-
-    // Nếu đã redirect rồi thì không redirect nữa
-    if (hasRedirected.current) {
-      return
-    }
-
-    // Nếu đã đăng nhập, chuyển về trang chủ (trừ verify page)
-    if (isAuthenticated && user && !pathname?.includes('/verify')) {
-      hasRedirected.current = true
-      if (Array.isArray(user.roles) && user.roles.includes('Administrator')) {
-        router.push('/admin/dashboard')
-      } else {
-        router.push('/')
-      }
-    }
-  }, [isAuthenticated, user, isBootstrapping, router, pathname])
+    if (!user || pathname.includes("/verify")) return
+    router.replace(getSafeNext() ?? (user.roles.includes("Administrator") ? "/admin/dashboard" : "/"))
+  }, [user, pathname, router])
 
   return <>{children}</>
 }

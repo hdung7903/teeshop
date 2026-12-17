@@ -157,10 +157,6 @@ export function VoucherForm({ voucherId, mode }: VoucherFormProps) {
         endDate: endDateTime.toISOString(),
       }
 
-      // Debug: Log the payload being sent
-      console.log('Voucher payload being sent:', payload)
-      console.log('DiscountType value:', payload.discountType, 'Type:', typeof payload.discountType)
-
       const response = await createOrUpdateVoucher(payload)
       
       if (response.success) {
@@ -368,7 +364,6 @@ export function VoucherForm({ voucherId, mode }: VoucherFormProps) {
                         <Select
                           value={formData.discountType}
                           onValueChange={(value: DiscountType) => {
-                            console.log('Select value changed to:', value)
                             handleInputChange('discountType', value)
                           }}
                           disabled={isLoading}

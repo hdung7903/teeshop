@@ -85,9 +85,10 @@ import { formatCurrency } from "../../../../utils/format";
 
 export default function Page() {
   const [query, setQuery] = React.useState("");
-  const [pageSize, setPageSize] = React.useState(5);
+  const [pageSize, setPageSize] = React.useState(10);
   const [page, setPage] = React.useState(1);
   const [items, setItems] = React.useState<ProductSummaryItem[]>([]);
+  const [totalCount, setTotalCount] = React.useState(0);
   const [totalPages, setTotalPages] = React.useState(1);
   const [isLoading, setIsLoading] = React.useState(false);
   const [productTemplates, setProductTemplates] = React.useState<
@@ -110,6 +111,7 @@ export default function Page() {
       const res = await searchProducts(payload);
       setItems(res.data?.items ?? []);
       setTotalPages(res.data?.totalPages || 1);
+      setTotalCount(res.data?.totalCount ?? 0);
 
       // Load templates for each product
       const templates: Record<string, TemplateSummaryItem[]> = {};
@@ -210,40 +212,6 @@ export default function Page() {
                   </Link>
                 </Button>
               </div>
-            </div>
-
-            {/* Stats Cards */}
-            <div className="grid gap-4 md:grid-cols-2">
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">
-                    Tổng sản phẩm
-                  </CardTitle>
-                  <Package className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">{items.length}</div>
-                  <p className="text-xs text-muted-foreground">
-                    Sản phẩm hiện có
-                  </p>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">
-                    Trạng thái
-                  </CardTitle>
-                  <Badge variant="secondary" className="h-6">
-                    {isLoading ? "Đang tải..." : "Hoạt động"}
-                  </Badge>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-green-600">✓</div>
-                  <p className="text-xs text-muted-foreground">
-                    Hệ thống hoạt động
-                  </p>
-                </CardContent>
-              </Card>
             </div>
 
             {/* Search and Filters */}
@@ -495,8 +463,7 @@ export default function Page() {
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div className="text-sm text-muted-foreground">
-                  Hiển thị {items.length} sản phẩm trên trang {currentPage} /{" "}
-                  {totalPages}
+                  Tổng {totalCount} sản phẩm, trang {currentPage}/{totalPages}
                 </div>
                 <Pagination>
                   <PaginationContent>

@@ -17,10 +17,10 @@ import { Loader2, CheckCircle, Eye, EyeOff } from "lucide-react"
 
 const resetPasswordSchema = z
   .object({
-    email: z.string().email("Vui lòng nhập địa chỉ email hợp lệ"),
-    resetCode: z.string().min(4, "Nhập mã đã gửi đến email của bạn"),
-    newPassword: z.string().min(6, "Mật khẩu phải có ít nhất 6 ký tự"),
-    confirmPassword: z.string().min(6, "Xác nhận mật khẩu mới"),
+    email: z.email("Vui lòng nhập địa chỉ email hợp lệ"),
+    resetCode: z.string().trim().length(6, "Mã gồm 6 chữ số"),
+    newPassword: z.string().min(8, "Mật khẩu phải có ít nhất 8 ký tự"),
+    confirmPassword: z.string(),
   })
   .refine((d) => d.newPassword === d.confirmPassword, {
     message: "Mật khẩu không khớp",
@@ -69,7 +69,7 @@ export function ResetPasswordForm() {
     return (
       <div className="text-center space-y-4">
         <div className="flex justify-center">
-          <Image src="/branch.png" alt="AI Clothes" width={120} height={120} priority />
+          <Image src="/branch.png" alt="TEECRAFT" width={120} height={120} priority />
         </div>
         <div className="flex justify-center">
           <CheckCircle className="h-12 w-12 text-primary" />
@@ -88,7 +88,7 @@ export function ResetPasswordForm() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <div className="flex justify-center">
-        <Image src="/branch.png" alt="AI Clothes" width={120} height={120} priority />
+        <Image src="/branch.png" alt="TEECRAFT" width={120} height={120} priority />
       </div>
       {error && (
         <Alert variant="destructive">

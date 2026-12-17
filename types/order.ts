@@ -1,6 +1,4 @@
-// Order types based on API schema
-
-export interface OrderItem {
+export interface OrderLineRequest {
   productVariantId: string;
   designId: string | null;
   quantity: number;
@@ -10,17 +8,31 @@ export interface CreateOrderRequest {
   recipientPhone: string;
   recipientName: string;
   recipientAddress: string;
-  paymentMethod: string;
-  orderItems: OrderItem[];
-  voucherCodes: string[];
-  isCreated: boolean;
+  paymentMethod: 'COD' | 'ONLINE_PAYMENT';
+  orderItems: OrderLineRequest[];
+  voucherCode?: string;
+}
+
+/** Kết quả tính thử tiền, chưa tạo đơn. */
+export interface OrderQuote {
+  subTotal: number;
+  discountAmount: number;
+  totalAmount: number;
+  items: {
+    productVariantId: string;
+    productDesignId: string | null;
+    discountAmount: number;
+    totalAmount: number;
+    voucherCode: string | null;
+    voucherDiscountPercent: number;
+  }[];
 }
 
 export interface OrderItemResponse {
   id: string;
+  productId: string;
   productVariantId: string;
-  productDesignId: string;
-  voucherId: string;
+  productDesignId: string | null;
   name: string;
   variantSku: string;
   imageUrl: string;
@@ -29,46 +41,39 @@ export interface OrderItemResponse {
   subTotal: number;
   discountAmount: number;
   totalAmount: number;
-  voucherCode: string;
+  voucherCode: string | null;
   voucherDiscountAmount: number;
   voucherDiscountPercent: number;
 }
 
-export interface OrderCreatedBy {
-  userId: string;
-  name: string;
+/** Thông tin chuyển khoản, chỉ có khi đơn đang chờ thanh toán. */
+export interface PaymentInfo {
+  code: string;
+  amount: number;
+  expiresAt: string;
+  simulated: boolean; // shop chưa nối ngân hàng: hiện nút giả lập thay cho mã QR
+  qrUrl: string | null;
 }
 
 export interface OrderResponse {
   orderId: string;
   orderDate: string;
   status: string;
+  paymentStatus: string;
   recipientName: string;
   recipientPhone: string;
   recipientAddress: string;
   paymentMethod: string;
+  paymentCode: string;
+  payment: PaymentInfo | null;
   subTotal: number;
   discountAmount: number;
   totalAmount: number;
   items: OrderItemResponse[];
-  createdBy: OrderCreatedBy;
+  createdBy: { userId: string; name: string };
   isFeedback: boolean;
-}
-
-export interface CreateOrderResponse {
-  orderId: string;
-  orderDate: string;
-  status: string;
-  recipientName: string;
-  recipientPhone: string;
-  recipientAddress: string;
-  paymentMethod: string;
-  paymentCode?: string;
-  subTotal: number;
-  discountAmount: number;
-  totalAmount: number;
-  items: OrderItemResponse[];
-  createdBy: OrderCreatedBy;
+  userFeedback?: string;
+  rating?: number;
 }
 
 export interface GetOrdersQuery {
@@ -77,67 +82,10 @@ export interface GetOrdersQuery {
   status?: string;
 }
 
-export interface GetOrdersResponse {
-  items: OrderResponse[];
-  pageNumber: number;
-  totalPages: number;
-  totalCount: number;
-  pageSize: number;
-  hasPreviousPage: boolean;
-  hasNextPage: boolean;
-}
-
-export interface GetOrderByIdResponse {
-  orderId: string;
-  orderDate: string;
-  status: string;
-  paymentStatus: string;
-  recipientName: string;
-  recipientPhone: string;
-  recipientAddress: string;
-  paymentMethod: string;
-  subTotal: number;
-  discountAmount: number;
-  totalAmount: number;
-  items: OrderItemResponse[];
-  createdBy: OrderCreatedBy;
-  userFeedback?: string;
-  rating?: number;
-}
-
-// Admin and status update types
-
-export interface UpdateOrderStatusByUserRequest {
-  action: number;
-  feedback?: string;
-  rating?: number;
-}
-
-export type UpdateOrderStatusByUserResponse = string;
-
-export interface AdminGetOrdersQuery {
-  pageNumber: number;
-  pageSize: number;
-  status?: string; // PENDING, REJECTED, ACCEPTED, SHIPPED, CONFIRM_RECEIVED, CANCELLED, EXPIRED, RETURNED
-  paymentStatus?: string; // String values like "ONLINE_PAYMENT_PAID"
+export interface AdminGetOrdersQuery extends GetOrdersQuery {
+  paymentStatus?: string;
   customerName?: string;
   customerEmail?: string;
-}
-
-export interface AdminOrderResponseItem extends OrderResponse {
-  paymentStatus: string;
-  userFeedback?: string;
-  rating?: number;
-}
-
-export interface AdminGetOrdersResponse {
-  items: AdminOrderResponseItem[];
-  pageNumber: number;
-  totalPages: number;
-  totalCount: number;
-  pageSize: number;
-  hasPreviousPage: boolean;
-  hasNextPage: boolean;
 }
 
 export interface AdminUpdateOrderStatusRequest {
@@ -145,15 +93,6 @@ export interface AdminUpdateOrderStatusRequest {
   restock?: boolean;
   notes?: string;
 }
-
-export type AdminUpdateOrderStatusResponse = string;
-
-export interface AdminUpdatePaymentStatusRequest {
-  paymentStatus: number;
-  notes?: string;
-}
-
-export type AdminUpdatePaymentStatusResponse = string;
 
 // Order Status Constants
 export enum OrderStatus {
@@ -169,14 +108,14 @@ export enum OrderStatus {
 }
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
-  [OrderStatus.PENDING]: 'Chờ xử lý',
+  [OrderStatus.PENDING]: 'Chờ xác nhận',
   [OrderStatus.REJECTED]: 'Từ chối',
-  [OrderStatus.ACCEPTED]: 'Đã duyệt',
-  [OrderStatus.PROCESSING]: 'Đang xử lý',
-  [OrderStatus.SHIPPED]: 'Đã gửi hàng',
-  [OrderStatus.CONFIRM_RECEIVED]: 'Xác nhận đã nhận',
+  [OrderStatus.ACCEPTED]: 'Đã xác nhận',
+  [OrderStatus.PROCESSING]: 'Đang chuẩn bị hàng',
+  [OrderStatus.SHIPPED]: 'Đang giao hàng',
+  [OrderStatus.CONFIRM_RECEIVED]: 'Đã nhận hàng',
   [OrderStatus.CANCELLED]: 'Đã hủy',
-  [OrderStatus.EXPIRED]: 'Hết hạn',
+  [OrderStatus.EXPIRED]: 'Hết hạn thanh toán',
   [OrderStatus.RETURNED]: 'Trả hàng',
 }
 
@@ -197,10 +136,4 @@ export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
   [PaymentStatus.REFUNDING]: 'Đang hoàn tiền',
   [PaymentStatus.REFUNDED]: 'Đã hoàn tiền',
   [PaymentStatus.EXPIRED]: 'Hết hạn',
-}
-
-// User Actions for Order Status Update
-export enum UserOrderAction {
-  CONFIRM_RECEIVED = 1,
-  CANCEL_ORDER = 2,
 }

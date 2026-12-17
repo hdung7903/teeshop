@@ -17,28 +17,28 @@ const features = [
   {
     icon: ShoppingBag,
     title: "Thanh Toán Nhanh, An Toàn",
-    description: "Nhiều tùy chọn thanh toán và vận chuyển nhanh tại trang thanh toán.",
+    description: "Thanh toán khi nhận hàng (COD) hoặc quét mã QR chuyển khoản.",
   },
   {
     icon: Users,
-    title: "Hướng Dẫn Kích Thước",
+    title: "Kích Thước Rõ Ràng",
     description:
-      "Thông số chi tiết và khuyến nghị kích thước để giúp bạn tìm được vừa vặn hoàn hảo.",
+      "Đủ size, hiển thị số lượng còn trong kho theo từng màu và kích thước.",
   },
   {
     icon: Heart,
     title: "Được Khách Hàng Yêu Thích",
-    description: "Hàng nghìn đánh giá năm sao về sự thoải mái, vừa vặn và phong cách.",
+    description: "Đánh giá công khai từ những khách đã nhận hàng, xem ngay trên từng sản phẩm.",
   },
   {
     icon: ShoppingBag,
     title: "Đổi Trả Dễ Dàng",
-    description: "Đổi trả miễn phí trong 5 ngày và tùy chọn tín dụng cửa hàng tức thì.",
+    description: "Đổi trả miễn phí trong 5 ngày kể từ khi nhận hàng.",
   },
   {
     icon: Palette,
-    title: "Phong Cách Đa Dạng",
-    description: "Từ những món cơ bản cuối tuần đến những món nổi bật, tất cả ở một nơi.",
+    title: "In Áo Theo Yêu Cầu",
+    description: "Tải hình của bạn lên, xem trước trên áo và đặt in từ 1 chiếc.",
   },
   {
     icon: Users,

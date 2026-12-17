@@ -9,7 +9,6 @@ import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Checkbox } from "@/components/ui/checkbox"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Eye, EyeOff, Loader2 } from "lucide-react"
 import { useAppDispatch, useAppSelector } from "@/redux/hooks"
@@ -17,9 +16,9 @@ import { registerUser, clearError } from "@/redux/authSlice"
 
 const registerSchema = z
   .object({
-    firstName: z.string().min(2, "Tên phải có ít nhất 2 ký tự"),
-    lastName: z.string().min(2, "Họ phải có ít nhất 2 ký tự"),
-    email: z.string().email("Vui lòng nhập địa chỉ email hợp lệ"),
+    firstName: z.string().trim().min(1, "Vui lòng nhập tên"),
+    lastName: z.string().trim().min(1, "Vui lòng nhập họ"),
+    email: z.email("Vui lòng nhập địa chỉ email hợp lệ"),
     password: z
       .string()
       .min(8, "Mật khẩu phải có ít nhất 8 ký tự")
@@ -39,7 +38,6 @@ type RegisterFormData = z.infer<typeof registerSchema>
 export function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const [isSuccess, setIsSuccess] = useState(false)
   const router = useRouter()
   const dispatch = useAppDispatch()
   const { isLoading, error } = useAppSelector((state) => state.auth)
@@ -48,8 +46,6 @@ export function RegisterForm() {
     register,
     handleSubmit,
     formState: { errors },
-    setValue,
-    watch,
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
   })
@@ -60,47 +56,18 @@ export function RegisterForm() {
     dispatch(clearError())
   }, [dispatch])
 
-  const onSubmit = async (data: RegisterFormData) => {
-    const { firstName, lastName, confirmPassword, ...credentials } = data
-    const result = await dispatch(registerUser(credentials))
-    
-    if (registerUser.fulfilled.match(result)) {
-      // Save email for verification flow
-      try {
-        if (typeof window !== 'undefined') {
-          window.localStorage.setItem('pendingVerificationEmail', credentials.email)
-        }
-      } catch {}
-      // Navigate to verify page without sending OTP automatically
-      router.push(`/auth/verify?email=${encodeURIComponent(credentials.email)}`)
+  const onSubmit = async ({ firstName, lastName, email, password }: RegisterFormData) => {
+    const result = await dispatch(registerUser({ email, password, fullName: `${lastName} ${firstName}`.trim() }))
+    // Không cần xác thực email thì tài khoản được đăng nhập luôn, app/auth/layout.tsx lo việc chuyển trang.
+    if (registerUser.fulfilled.match(result) && result.payload.needsVerification) {
+      router.push(`/auth/verify?email=${encodeURIComponent(email)}`)
     }
-  }
-
-  if (isSuccess) {
-    return (
-      <div className="text-center space-y-4">
-        <div className="flex justify-center">
-          <Image src="/branch.png" alt="AI Clothes" width={120} height={120} priority />
-        </div>
-        <div className="flex justify-center">
-          <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
-            <svg className="h-6 w-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-            </svg>
-          </div>
-        </div>
-        <div>
-          <h3 className="text-lg font-semibold text-foreground mb-2">Tạo tài khoản thành công!</h3>
-          <p className="text-muted-foreground">Tài khoản của bạn đã được tạo. Đang chuyển đến trang đăng nhập...</p>
-        </div>
-      </div>
-    )
   }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <div className="flex justify-center">
-        <Image src="/branch.png" alt="AI Clothes" width={120} height={120} priority />
+        <Image src="/branch.png" alt="TEECRAFT" width={120} height={120} priority />
       </div>
       {error && (
         <Alert variant="destructive">
@@ -110,17 +77,6 @@ export function RegisterForm() {
 
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
-          <Label htmlFor="firstName">Tên</Label>
-          <Input
-            id="firstName"
-            placeholder="Tên"
-            {...register("firstName")}
-            className={errors.firstName ? "border-destructive" : ""}
-          />
-          {errors.firstName && <p className="text-sm text-destructive">{errors.firstName.message}</p>}
-        </div>
-
-        <div className="space-y-2">
           <Label htmlFor="lastName">Họ</Label>
           <Input
             id="lastName"
@@ -129,6 +85,17 @@ export function RegisterForm() {
             className={errors.lastName ? "border-destructive" : ""}
           />
           {errors.lastName && <p className="text-sm text-destructive">{errors.lastName.message}</p>}
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="firstName">Tên</Label>
+          <Input
+            id="firstName"
+            placeholder="Tên"
+            {...register("firstName")}
+            className={errors.firstName ? "border-destructive" : ""}
+          />
+          {errors.firstName && <p className="text-sm text-destructive">{errors.firstName.message}</p>}
         </div>
       </div>
 

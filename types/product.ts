@@ -47,6 +47,7 @@ export interface ProductSummaryItem {
   imageUrl: string;
   minPrice: number;
   maxPrice: number;
+  stock: number;
   createdBy: ProductSummaryCreator;
 }
 

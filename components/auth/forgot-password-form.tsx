@@ -15,7 +15,7 @@ import { useAppDispatch, useAppSelector } from "@/redux/hooks"
 import { requestPasswordResetAction, clearError } from "@/redux/authSlice"
 
 const forgotPasswordSchema = z.object({
-  email: z.string().email("Vui lòng nhập địa chỉ email hợp lệ"),
+  email: z.email("Vui lòng nhập địa chỉ email hợp lệ"),
 })
 
 type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>
@@ -57,7 +57,7 @@ export function ForgotPasswordForm() {
     return (
       <div className="text-center space-y-4">
         <div className="flex justify-center">
-          <Image src="/branch.png" alt="AI Clothes" width={120} height={120} priority />
+          <Image src="/branch.png" alt="TEECRAFT" width={120} height={120} priority />
         </div>
         <div className="flex justify-center">
           <CheckCircle className="h-12 w-12 text-primary" />
@@ -81,7 +81,7 @@ export function ForgotPasswordForm() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <div className="flex justify-center">
-        <Image src="/branch.png" alt="AI Clothes" width={120} height={120} priority />
+        <Image src="/branch.png" alt="TEECRAFT" width={120} height={120} priority />
       </div>
       {error && (
         <Alert variant="destructive">

@@ -62,7 +62,7 @@ export function FeaturedProductsSection() {
       <div className="mb-8 flex items-end justify-between">
         <div>
           <h2 className="text-2xl md:text-3xl font-bold tracking-wide antialiased font-[family-name:var(--font-playfair)]">Sản phẩm nổi bật</h2>
-          <p className="text-muted-foreground">Những thiết kế mới nhất từ studio TEECRAFT của chúng tôi</p>
+          <p className="text-muted-foreground">Những mẫu mới nhất tại TEECRAFT</p>
         </div>
         <Link href="/products" className="text-sm font-medium underline underline-offset-4">Xem tất cả</Link>
       </div>
@@ -76,7 +76,7 @@ export function FeaturedProductsSection() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {products.map((product) => (
-            <Card key={product.id} className="overflow-hidden group">
+            <Card key={product.id} className="overflow-hidden pt-0 group">
               <CardHeader className="p-0">
                 <div className="aspect-square relative bg-muted">
                   <img

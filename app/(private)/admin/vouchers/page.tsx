@@ -31,7 +31,7 @@ export default function Page() {
   const [query, setQuery] = React.useState("")
   const [isActiveFilter, setIsActiveFilter] = React.useState<string>("all")
   const [discountTypeFilter, setDiscountTypeFilter] = React.useState<string>("all")
-  const [pageSize, setPageSize] = React.useState(5)
+  const [pageSize, setPageSize] = React.useState(10)
   const [page, setPage] = React.useState(1)
   const [items, setItems] = React.useState<VoucherSummaryItem[]>([])
   const [totalPages, setTotalPages] = React.useState(1)
@@ -219,8 +219,8 @@ export default function Page() {
                     <TableCell>{formatUsage(v)}</TableCell>
                     <TableCell>
                       <div className="text-sm">
-                        <div>{new Date(v.startDate).toLocaleDateString()}</div>
-                        <div className="text-muted-foreground">đến {new Date(v.endDate).toLocaleDateString()}</div>
+                        <div>{new Date(v.startDate).toLocaleDateString('vi-VN')}</div>
+                        <div className="text-muted-foreground">đến {new Date(v.endDate).toLocaleDateString('vi-VN')}</div>
                       </div>
                     </TableCell>
                     <TableCell className="text-right space-x-2">

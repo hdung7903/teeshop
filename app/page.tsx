@@ -8,9 +8,9 @@ import { VoucherDialog } from "@/components/home/voucher-dialog"
 import { FeaturedProductsSection } from "@/components/home/featured-products-section"
 
 export const metadata: Metadata = {
-  title: "TEECRAFT - Thiết Kế Áo Thun Cá Nhân Hóa Bằng AI",
-  description: "Tạo ra những chiếc áo thun độc đáo với công nghệ AI tiên tiến. TEECRAFT mang đến nền tảng thiết kế thời trang cá nhân hóa dễ dàng và thú vị cho người Việt Nam.",
-  keywords: "TEECRAFT, thiết kế áo thun, AI, thời trang cá nhân hóa, tùy chỉnh áo, thiết kế online, thời trang Việt Nam",
+  title: "TEECRAFT - Thời trang hằng ngày & in áo theo yêu cầu",
+  description: "Thời trang nam nữ mặc hằng ngày và dịch vụ in áo thun theo yêu cầu. Giao hàng toàn quốc, thanh toán khi nhận hàng hoặc chuyển khoản.",
+  keywords: "TEECRAFT, quần áo, áo thun, áo sơ mi, quần jeans, đầm, in áo theo yêu cầu, thời trang Việt Nam",
   icons: [
     {
       rel: 'icon',

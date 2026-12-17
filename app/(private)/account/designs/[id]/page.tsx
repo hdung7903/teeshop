@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { 
   ArrowLeft, 
@@ -22,11 +23,11 @@ import {
 } from "lucide-react"
 import { getProductDesignById, deleteProductDesignById } from "@/services/productDesignServices"
 import { getProductById } from "@/services/productService"
-import { addItemByOption } from "@/services/cartServices"
 import type { ProductDesignDetail } from "@/types/productDesign"
 import type { ProductDetail } from "@/types/product"
-import { useAppSelector, useAppDispatch } from "@/redux/hooks"
-import { fetchCartItems } from "@/redux/cartSlice"
+import { useAppDispatch } from "@/redux/hooks"
+import { addItemAsync } from "@/redux/cartSlice"
+import { errorText } from "@/lib/api"
 import { toast } from "sonner"
 import {
   AlertDialog,
@@ -38,133 +39,66 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { formatCurrency } from "@/utils/format"
+import { formatVND, optionLabel } from "@/utils/format"
+
+/** Các size của đúng màu áo đã dùng để thiết kế. */
+function variantsOf(product?: ProductDetail | null, design?: ProductDesignDetail | null) {
+  if (!product || !design) return []
+  const { optionName, value } = design.productOptionValueDetail
+  return product.variants.filter((v) => v.optionValues[optionName] === value)
+}
 
 export default function DesignDetailPage() {
   const params = useParams()
   const router = useRouter()
   const dispatch = useAppDispatch()
-  const isAuthenticated = useAppSelector((s) => s.auth.isAuthenticated)
-  
   const [design, setDesign] = useState<ProductDesignDetail | null>(null)
   const [productDetail, setProductDetail] = useState<ProductDetail | null>(null)
-  const [selectedSize, setSelectedSize] = useState<string>("")
+  const [variantId, setVariantId] = useState("")
+  const [quantity, setQuantity] = useState(1)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
   const [isAddingToCart, setIsAddingToCart] = useState(false)
-  const [isMounted, setIsMounted] = useState(false)
-
   const designId = params.id as string
 
-  // Prevent hydration mismatch by ensuring component is mounted
   useEffect(() => {
-    setIsMounted(true)
-  }, [])
-
-  useEffect(() => {
-    if (!isMounted) return
-    
-    if (!isAuthenticated) {
-      router.push(`/auth/login?next=/account/designs/${designId}`)
-      return
-    }
-
-    const loadDesign = async () => {
+    let active = true
+    const load = async () => {
       setIsLoading(true)
-      setError(null)
-      try {
-        const res = await getProductDesignById(designId)
-        
-        if (res.success && res.data) {
-          setDesign(res.data)
-          
-          // Load product details to get available sizes
-          const productRes = await getProductById(res.data.productId)
-          if (productRes.success && productRes.data) {
-            setProductDetail(productRes.data)
-            
-            // Find size option and set default selected size (only if in stock)
-            const sizeOption = productRes.data.options.find(option => 
-              option.name.toLowerCase() === 'size' || option.name.toLowerCase() === 'kích thước'
-            )
-            if (sizeOption && sizeOption.values.length > 0) {
-              // Get the color option name and value from the design
-              const colorOptionName = res.data.productOptionValueDetail.optionName
-              const selectedColor = res.data.productOptionValueDetail.value
-              const productData = productRes.data
-              
-              // Find the first size that has stock for the selected color
-              const availableSize = sizeOption.values.find(sizeValue => {
-                const variant = productData.variants.find(v => {
-                  const variantColor = v.optionValues[colorOptionName]
-                  const variantSize = v.optionValues['SIZE'] || v.optionValues['size'] || v.optionValues['Kích thước']
-                  return variantColor === selectedColor && variantSize === sizeValue.value
-                })
-                return variant && variant.stock > 0
-              })
-              
-              // Set the first available size or the first size if none available
-              setSelectedSize(availableSize?.optionValueId || sizeOption.values[0].optionValueId)
-            }
-          }
-        } else {
-          setError("Không thể tải thông tin thiết kế")
-        }
-      } catch (e) {
-        const errorMessage = e instanceof Error ? e.message : "Unknown error"
-        if (errorMessage.includes('Authentication')) {
-          setError("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.")
-          setTimeout(() => {
-            router.push(`/auth/login?next=/account/designs/${designId}`)
-          }, 2000)
-        } else {
-          setError("Không thể tải thông tin thiết kế.")
-        }
-      } finally {
+      const res = await getProductDesignById(designId)
+      if (!active) return
+      if (!res.success || !res.data) {
+        setError(errorText(res))
         setIsLoading(false)
+        return
       }
+      const product = await getProductById(res.data.productId)
+      if (!active) return
+      setDesign(res.data)
+      setProductDetail(product.data ?? null)
+      setVariantId(variantsOf(product.data, res.data).find((v) => v.stock > 0)?.variantId ?? "")
+      setIsLoading(false)
     }
+    load()
+    return () => { active = false }
+  }, [designId])
 
-    loadDesign()
-  }, [isMounted, isAuthenticated, designId, router])
+  const variants = variantsOf(productDetail, design)
+  const selectedVariant = variants.find((v) => v.variantId === variantId)
 
   const handleAddToCart = async () => {
-    if (!design || !productDetail || !selectedSize) {
-      toast.error("Vui lòng chọn kích thước trước khi thêm vào giỏ hàng")
-      return
-    }
-
+    if (!design || !selectedVariant) return
     setIsAddingToCart(true)
     try {
-      // Call the itemByOption API with the required format
-      const response = await addItemByOption({
-        productId: design.productId,
-        productOptionValueIds: [selectedSize, design.productOptionValueId],
-        productDesignId: design.id,
-        quantity: 1
-      })
-
-      if (response.success) {
-        toast.success("Đã thêm thiết kế vào giỏ hàng!")
-        // Refresh cart items to update cart state
-        dispatch(fetchCartItems())
-      } else {
-        toast.error("Không thể thêm vào giỏ hàng. Vui lòng thử lại.")
-      }
-    } catch (error) {
-      console.error("Add to cart error:", error)
-      toast.error("Không thể thêm vào giỏ hàng. Vui lòng thử lại.")
+      await dispatch(addItemAsync({ productVariantId: variantId, productDesignId: design.id, quantity })).unwrap()
+      toast.success("Đã thêm áo in vào giỏ hàng!")
+    } catch (e) {
+      toast.error(typeof e === "string" ? e : (e as Error).message)
     } finally {
       setIsAddingToCart(false)
     }
-  }
-
-  const handleEdit = () => {
-    if (!design) return
-    // Navigate to design editor with this design
-    router.push(`/design?productId=${design.productId}&designId=${design.id}`)
   }
 
   const handleDelete = async () => {
@@ -178,7 +112,7 @@ export default function DesignDetailPage() {
         toast.success("Đã xóa thiết kế thành công!")
         router.push("/account/designs")
       } else {
-        toast.error("Không thể xóa thiết kế. Vui lòng thử lại.")
+        toast.error(errorText(res))
       }
     } catch (error) {
       console.error("Delete error:", error)
@@ -190,7 +124,6 @@ export default function DesignDetailPage() {
   }
 
   const formatDate = (dateString: string) => {
-    if (!isMounted) return dateString // Return raw string during SSR to prevent hydration mismatch
     return new Date(dateString).toLocaleDateString('vi-VN', {
       year: 'numeric',
       month: 'long',
@@ -198,21 +131,6 @@ export default function DesignDetailPage() {
       hour: '2-digit',
       minute: '2-digit'
     })
-  }
-
-  // Prevent rendering until component is mounted to avoid hydration mismatch
-  if (!isMounted) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
-        <div className="container mx-auto px-4 py-8">
-          <Card className="max-w-4xl mx-auto">
-            <CardContent className="flex items-center justify-center py-12">
-              <Loader2 className="h-12 w-12 animate-spin text-primary" />
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    )
   }
 
   if (isLoading) {
@@ -304,7 +222,7 @@ export default function DesignDetailPage() {
                         {design.product.description}
                       </p>
                       <Badge variant="secondary">
-                        {design.productOptionValueDetail.optionName}: {design.productOptionValueDetail.value}
+                        {optionLabel(design.productOptionValueDetail.optionName)}: {design.productOptionValueDetail.value}
                       </Badge>
                     </div>
                   </div>
@@ -351,7 +269,7 @@ export default function DesignDetailPage() {
                   <CardHeader>
                     <CardTitle className="flex items-center">
                       <ImageIcon className="mr-2 h-5 w-5" />
-                      Biểu tượng đã sử dụng ({design.icons.length})
+                      Hình đã sử dụng ({design.icons.length})
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
@@ -386,7 +304,7 @@ export default function DesignDetailPage() {
                       <Calendar className="mr-2 h-4 w-4" />
                       Ngày tạo
                     </div>
-                    <p className="text-sm font-medium" suppressHydrationWarning>
+                    <p className="text-sm font-medium">
                       {formatDate(design.createdAt)}
                     </p>
                   </div>
@@ -407,80 +325,58 @@ export default function DesignDetailPage() {
                   <CardTitle>Hành động</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {/* Size Selection */}
-                  {productDetail && (
+                  {variants.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">Sản phẩm này hiện đã ngừng bán.</p>
+                  ) : (
                     <>
-                      {(() => {
-                        const sizeOption = productDetail.options.find(option => 
-                          option.name.toLowerCase() === 'size' || option.name.toLowerCase() === 'kích thước'
-                        )
-                        
-                        if (!sizeOption || sizeOption.values.length === 0) {
-                          return null
-                        }
-                        
-                        // Get the color option name from the design
-                        const colorOptionName = design?.productOptionValueDetail.optionName || 'COLOR'
-                        const selectedColor = design?.productOptionValueDetail.value
-                        
-                        // Function to check if a size has stock for the selected color
-                        const isSizeAvailable = (sizeValueId: string) => {
-                          const sizeValue = sizeOption.values.find(v => v.optionValueId === sizeValueId)?.value
-                          
-                          // Find variant that matches both the color and size
-                          const variant = productDetail.variants.find(v => {
-                            const variantColor = v.optionValues[colorOptionName]
-                            const variantSize = v.optionValues['SIZE'] || v.optionValues['size'] || v.optionValues['Kích thước']
-                            return variantColor === selectedColor && variantSize === sizeValue
-                          })
-                          
-                          return variant ? variant.stock > 0 : false
-                        }
-                        
-                        return (
-                          <div>
-                            <Label className="text-sm font-medium mb-3 block">
-                              Chọn kích thước
-                            </Label>
-                            <RadioGroup
-                              value={selectedSize || ""}
-                              onValueChange={setSelectedSize}
-                              className="grid grid-cols-2 gap-2"
-                            >
-                              {sizeOption.values.map((sizeValue) => {
-                                const isAvailable = isSizeAvailable(sizeValue.optionValueId)
-                                
-                                return (
-                                  <div key={sizeValue.optionValueId} className="flex items-center space-x-2">
-                                    <RadioGroupItem
-                                      value={sizeValue.optionValueId}
-                                      id={sizeValue.optionValueId}
-                                      disabled={!isAvailable}
-                                    />
-                                    <Label
-                                      htmlFor={sizeValue.optionValueId}
-                                      className={`text-sm ${isAvailable ? 'cursor-pointer' : 'cursor-not-allowed text-muted-foreground'}`}
-                                    >
-                                      {sizeValue.value}
-                                      {!isAvailable && (
-                                        <span className="text-xs ml-1">(Hết hàng)</span>
-                                      )}
-                                    </Label>
-                                  </div>
-                                )
-                              })}
-                            </RadioGroup>
-                          </div>
-                        )
-                      })()}
+                      <div>
+                        <Label className="mb-3 block text-sm font-medium">Chọn kích thước</Label>
+                        <RadioGroup
+                          value={variantId}
+                          onValueChange={(id) => { setVariantId(id); setQuantity(1) }}
+                          className="grid grid-cols-2 gap-2"
+                        >
+                          {variants.map((v) => (
+                            <div key={v.variantId} className="flex items-center space-x-2">
+                              <RadioGroupItem value={v.variantId} id={v.variantId} disabled={v.stock === 0} />
+                              <Label htmlFor={v.variantId} className={v.stock === 0 ? "text-muted-foreground" : "cursor-pointer"}>
+                                {Object.entries(v.optionValues)
+                                  .filter(([name]) => name !== design.productOptionValueDetail.optionName)
+                                  .map(([, value]) => value)
+                                  .join(", ") || "Mặc định"}
+                                {v.stock === 0 && <span className="text-xs"> (Hết hàng)</span>}
+                              </Label>
+                            </div>
+                          ))}
+                        </RadioGroup>
+                      </div>
+                      <div>
+                        <Label htmlFor="quantity" className="mb-2 block text-sm font-medium">Số lượng</Label>
+                        <Input
+                          id="quantity"
+                          type="number"
+                          min={1}
+                          max={Math.min(100, selectedVariant?.stock ?? 1)}
+                          value={quantity}
+                          onChange={(e) =>
+                            setQuantity(Math.max(1, Math.min(Number(e.target.value) || 1, 100, selectedVariant?.stock ?? 1)))
+                          }
+                        />
+                      </div>
+                      {selectedVariant && (
+                        <p className="flex justify-between text-sm">
+                          <span className="text-muted-foreground">Tạm tính</span>
+                          <span className="font-semibold">{formatVND(selectedVariant.price * quantity)}</span>
+                        </p>
+                      )}
                       <Separator />
                     </>
                   )}
-                  
+
                   <Button 
                     className="w-full" 
                     onClick={handleAddToCart}
-                    disabled={isAddingToCart || !selectedSize}
+                    disabled={isAddingToCart || !selectedVariant}
                   >
                     {isAddingToCart ? (
                       <>
@@ -495,6 +391,16 @@ export default function DesignDetailPage() {
                     )}
                   </Button>                 
                   
+                  <Link
+                    href={`/design?productId=${design.productId}&productOptionValueId=${design.productOptionValueId}`}
+                    className="block"
+                  >
+                    <Button className="w-full" variant="outline">
+                      <Palette className="mr-2 h-4 w-4" />
+                      Thiết kế mẫu khác
+                    </Button>
+                  </Link>
+
                   <Link href={`/products/${design.productId}`} className="block">
                     <Button className="w-full" variant="outline">
                       <Package className="mr-2 h-4 w-4" />

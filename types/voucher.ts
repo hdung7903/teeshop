@@ -114,34 +114,3 @@ export interface DeleteVoucherByIdResponse {
   validationErrors?: Record<string, string[]>;
   data?: boolean;
 }
-
-export interface AddToProductRequest {
-  voucherId: string;
-  productIds: string[];
-}
-
-export interface AddToProductResponse {
-  success: boolean;
-  errors?: Record<string, string[]>;
-  validationErrors?: Record<string, string[]>;
-  data?: boolean;
-}
-
-export interface RemoveFromProductRequest {
-  voucherId: string;
-  productIds: string[];
-}
-
-export interface RemoveFromProductResponse {
-  success: boolean;
-  errors?: Record<string, string[]>;
-  validationErrors?: Record<string, string[]>;
-  data?: boolean;
-}
-
-export interface GetVouchersByProductResponse {
-  success: boolean;
-  errors?: Record<string, string[]>;
-  validationErrors?: Record<string, string[]>;
-  data?: VoucherSummaryItem[];
-}
