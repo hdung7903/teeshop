@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Server, Home, RefreshCw, AlertTriangle, Clock, Mail, ArrowLeft } from "lucide-react"
+import { site } from "@/lib/site"
 
 export default function ServerErrorPage() {
   const [retryCount, setRetryCount] = useState(0)
@@ -112,7 +113,7 @@ export default function ServerErrorPage() {
             <div className="space-y-2 text-sm">
               <div className="flex items-center gap-2">
                 <Mail className="h-4 w-4 text-muted-foreground" />
-                <span>Email: support@teecraft.com</span>
+                <span>Email: {site.email}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Clock className="h-4 w-4 text-muted-foreground" />

@@ -1,8 +1,9 @@
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
-import { Facebook, Mail, MapPin, Phone } from "lucide-react"
+import { Github, Mail, MapPin, Phone } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { site } from "@/lib/site"
 
 export const metadata: Metadata = {
   title: "Về Chúng Tôi - TEECRAFT",
@@ -11,10 +12,10 @@ export const metadata: Metadata = {
 }
 
 const contacts = [
-  { icon: Phone, label: "Điện thoại", value: "0332 210 528", href: "tel:+84332210528" },
-  { icon: Mail, label: "Email", value: "teecraft942025@gmail.com", href: "mailto:teecraft942025@gmail.com" },
-  { icon: MapPin, label: "Địa chỉ", value: "Đê La Thành, Đống Đa, Hà Nội" },
-]
+  { icon: Mail, label: "Email", value: site.email, href: `mailto:${site.email}` },
+  { icon: Phone, label: "Điện thoại", value: site.phone, href: `tel:${site.phone.replace(/\s/g, "")}` },
+  { icon: MapPin, label: "Địa chỉ", value: site.address },
+].filter((item) => item.value)
 
 export default function AboutPage() {
   return (
@@ -26,7 +27,7 @@ export default function AboutPage() {
         </p>
         <div className="grid gap-4 pt-4 md:grid-cols-2">
           <div className="relative aspect-[3/2]">
-            <Image src="/about_1.png" alt="Áo thun in theo yêu cầu của TEECRAFT" fill sizes="(max-width: 768px) 100vw, 50vw" className="rounded-xl object-cover object-bottom" />
+            <Image src="/products/ao-thun-graphic.jpg" alt="Áo thun in hình của TEECRAFT" fill sizes="(max-width: 768px) 100vw, 50vw" className="rounded-xl object-cover" />
           </div>
           <div className="relative aspect-[3/2]">
             <Image src="/products/hoodie-xam.jpg" alt="Áo hoodie nỉ bông của TEECRAFT" fill sizes="(max-width: 768px) 100vw, 50vw" className="rounded-xl object-cover" />
@@ -66,8 +67,8 @@ export default function AboutPage() {
           ))}
         </ul>
         <Button asChild variant="outline">
-          <a href="https://www.facebook.com/profile.php?id=61581261208179" target="_blank" rel="noopener noreferrer">
-            <Facebook className="h-4 w-4" /> Facebook
+          <a href={site.github} target="_blank" rel="noopener noreferrer">
+            <Github className="h-4 w-4" /> GitHub
           </a>
         </Button>
       </section>

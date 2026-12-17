@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { Clock, Mail, MapPin, Phone } from "lucide-react"
 import { ContactForm } from "@/components/contact-form"
+import { site } from "@/lib/site"
 
 export const metadata: Metadata = {
   title: "Liên Hệ - TEECRAFT",
@@ -8,14 +9,12 @@ export const metadata: Metadata = {
   keywords: "TEECRAFT, liên hệ, hỗ trợ khách hàng, đơn hàng, đổi trả, in áo theo yêu cầu",
 }
 
-const EMAIL = "teecraft942025@gmail.com"
-
 const info = [
-  { icon: Mail, label: "Email", value: EMAIL, href: `mailto:${EMAIL}` },
-  { icon: Phone, label: "Điện thoại", value: "0332 210 528", href: "tel:0332210528" },
-  { icon: MapPin, label: "Địa chỉ", value: "Đê La Thành, Đống Đa, Hà Nội" },
-  { icon: Clock, label: "Giờ làm việc", value: "Thứ 2 - Thứ 6: 9:00 - 18:00 · Thứ 7, Chủ nhật: 10:00 - 16:00" },
-]
+  { icon: Mail, label: "Email", value: site.email, href: `mailto:${site.email}` },
+  { icon: Phone, label: "Điện thoại", value: site.phone, href: `tel:${site.phone.replace(/\s/g, "")}` },
+  { icon: MapPin, label: "Địa chỉ", value: site.address },
+  { icon: Clock, label: "Giờ làm việc", value: site.hours },
+].filter((item) => item.value)
 
 const faqs = [
   { q: "Bao lâu thì tôi nhận được hàng?", a: "Hàng có sẵn giao trong 2-4 ngày. Áo in theo yêu cầu cần thêm 1-2 ngày để in." },
@@ -33,7 +32,7 @@ export default function ContactPage() {
         <section>
           <h2 className="mb-1 text-xl font-semibold">Gửi tin nhắn</h2>
           <p className="mb-5 text-sm text-muted-foreground">Bấm gửi sẽ mở ứng dụng email của bạn với nội dung soạn sẵn.</p>
-          <ContactForm email={EMAIL} />
+          <ContactForm email={site.email} />
         </section>
 
         <div className="space-y-10">
