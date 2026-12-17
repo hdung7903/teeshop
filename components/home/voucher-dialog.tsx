@@ -83,7 +83,7 @@ export function VoucherDialog() {
             <li key={offer.id} className="flex items-center justify-between gap-3 p-3">
               <div className="min-w-0">
                 <p className="font-medium">{offer.discount}</p>
-                <p className="truncate text-sm text-muted-foreground">{offer.description}</p>
+                <p className="text-sm text-muted-foreground">{offer.description}</p>
                 <p className="text-xs text-muted-foreground">Hết hạn {new Date(offer.endDate).toLocaleDateString("vi-VN")}</p>
               </div>
               <Button variant="outline" size="sm" className="shrink-0 font-mono" onClick={() => copy(offer.code)}>
