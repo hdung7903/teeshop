@@ -2,9 +2,64 @@
 
 Web bán quần áo và in áo thun theo yêu cầu. Frontend và backend nằm chung trong một dự án Next.js.
 
-**Khách hàng:** tìm và lọc sản phẩm, chọn màu/size theo tồn kho, giỏ hàng, mã giảm giá, đặt hàng COD hoặc chuyển khoản, theo dõi/huỷ đơn, đánh giá, tự đặt hình lên áo rồi đặt in.
+**Xem bản chạy thật: https://teeshop.hdung7903.id.vn**. Vào trang đăng nhập, bấm "Dùng thử bằng tài khoản demo" để đặt hàng thử. Thanh toán là giả lập, không có tiền thật nào được chuyển.
 
-**Quản trị:** sản phẩm và biến thể, danh mục, mẫu in, kho hình, voucher, xử lý đơn, xuất phiếu in PDF, doanh thu, tài khoản.
+![Trang chủ](docs/home.jpg)
+
+| Trang sản phẩm | Tự thiết kế áo | Quản trị |
+| --- | --- | --- |
+| ![Chọn màu và size theo tồn kho](docs/product.jpg) | ![Đặt hình và chữ lên áo](docs/design.jpg) | ![Doanh thu theo ngày](docs/admin.jpg) |
+
+## Tính năng
+
+**Khách hàng**
+
+- Tìm và lọc sản phẩm, bộ lọc nằm trong URL nên gửi link hay bấm Back vẫn giữ nguyên
+- Chọn màu và size theo đúng số còn trong kho
+- Giỏ hàng, mã giảm giá, đặt hàng COD hoặc chuyển khoản
+- Theo dõi, huỷ đơn và đánh giá sau khi nhận hàng
+- Đặt hình và chữ lên áo, xem trước hai mặt rồi đặt in từ 1 chiếc
+
+**Quản trị**
+
+- Doanh thu theo ngày, danh sách phân loại sắp hết hàng, đơn chờ xác nhận
+- Sản phẩm và biến thể, danh mục, mẫu in, kho hình, voucher, tài khoản
+- Xử lý đơn theo từng bước và xuất phiếu in PDF
+
+## Sơ đồ hệ thống
+
+```mermaid
+flowchart LR
+  B[Trình duyệt] -->|HTTPS| P[Proxy của Coolify]
+  P --> N
+  subgraph D[Docker Compose]
+    subgraph N[Next.js]
+      R[Trang render ở server] --> S
+      A[API trong app/api] --> S[Nghiệp vụ trong server/]
+    end
+    S -->|Drizzle ORM| DB[(PostgreSQL)]
+  end
+  BANK[SePay, tuỳ chọn] -.->|webhook báo có tiền| P
+  S -.->|SMTP, tuỳ chọn| M[Email]
+```
+
+Một đơn chuyển khoản đi qua các bước sau:
+
+```mermaid
+sequenceDiagram
+  actor K as Khách
+  participant A as API
+  participant DB as PostgreSQL
+  K->>A: Đặt hàng (chỉ gửi mã phân loại và số lượng)
+  A->>DB: Tính lại giá, trừ kho, tạo đơn trong một transaction
+  A-->>K: Mã chuyển khoản, giữ hàng 15 phút
+  alt Đã trả tiền
+    K->>A: Webhook ngân hàng, hoặc nút giả lập ở bản demo
+    A->>DB: Ghi nhận thanh toán đúng một lần
+  else Quá 15 phút
+    A->>DB: Huỷ đơn, trả hàng về kho
+  end
+```
 
 ## Chạy trên máy
 
@@ -26,7 +81,7 @@ Mã giảm giá: `CHAOBAN` (10%), `GIAM50K`, `INAO20` (chỉ áo in). Muốn là
 
 ## Công nghệ
 
-- Next.js 16 (App Router, Route Handlers), React 19, TypeScript, Tailwind CSS, shadcn/ui, Redux Toolkit
+- Next.js 16 (App Router, Route Handlers), React 19, TypeScript, Tailwind CSS, shadcn/ui, Recharts, Redux Toolkit
 - PostgreSQL + Drizzle ORM, validate bằng Zod
 - Phiên đăng nhập lưu trong database, cookie httpOnly, mật khẩu băm bằng scrypt
 
@@ -36,6 +91,7 @@ server/     nghiệp vụ: đơn hàng, tính giá, kho, đăng nhập, schema
 services/   hàm gọi API từ giao diện
 drizzle/    SQL tạo bảng
 tests/      test tính giá và luồng mua hàng
+docs/       ảnh trong README
 ```
 
 Những điểm đáng xem:

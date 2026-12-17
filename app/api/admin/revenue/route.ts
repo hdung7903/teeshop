@@ -13,14 +13,23 @@ export const GET = route("admin", async ({ db, query }) => {
   }).parse(Object.fromEntries(query))
   // Tính theo giờ Việt Nam, không theo giờ của máy chủ.
   const month = `${Year}-${String(Month).padStart(2, "0")}`
+  const day = sql<string>`to_char(${orders.createdAt} at time zone 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD')`
   const where = and(
-    soldOrders(), sql`to_char(${orders.createdAt} at time zone 'Asia/Ho_Chi_Minh', 'YYYY-MM') = ${month}`,
+    soldOrders(), sql`left(${day}, 7) = ${month}`,
     OrderType === "ALL" ? undefined : eq(orders.paymentMethod, OrderType === "COD" ? "COD" : "ONLINE_PAYMENT"),
   )
-  const [[total], [items]] = await Promise.all([
-    db.select({ revenue: sql<string>`coalesce(sum(${orders.totalAmount}), 0)`, count: sql<number>`count(*)::int` }).from(orders).where(where),
+  const [byDay, [items]] = await Promise.all([
+    db.select({ date: day, revenue: sql<string>`sum(${orders.totalAmount})`, orders: sql<number>`count(*)::int` }).from(orders).where(where).groupBy(day),
     db.select({ quantity: sql<number>`coalesce(sum(${orderItems.quantity}), 0)::int` }).from(orderItems)
       .where(inArray(orderItems.orderId, db.select({ id: orders.id }).from(orders).where(where))),
   ])
-  return { totalRevenue: Number(total.revenue), totalOrder: total.count, totalQuantity: items.quantity }
+  const daily = Array.from({ length: new Date(Year, Month, 0).getDate() }, (_, i) => {
+    const date = `${month}-${String(i + 1).padStart(2, "0")}`
+    const found = byDay.find((d) => d.date === date)
+    return { date, revenue: Number(found?.revenue ?? 0), orders: found?.orders ?? 0 }
+  })
+  return {
+    totalRevenue: daily.reduce((sum, d) => sum + d.revenue, 0), totalOrder: daily.reduce((sum, d) => sum + d.orders, 0),
+    totalQuantity: items.quantity, daily,
+  }
 })

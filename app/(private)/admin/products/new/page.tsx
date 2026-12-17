@@ -24,8 +24,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { Badge } from "@/components/ui/badge"
-import { TreeSelect } from 'antd'
-import 'antd/dist/reset.css'
+import { CategorySelect } from "@/components/admin/category-select"
 import { Trash2, Plus, X } from "lucide-react"
 import * as React from "react"
 import { createOrUpdateProduct } from "@/services/productService"
@@ -42,8 +41,6 @@ export default function Page() {
   const [categories, setCategories] = React.useState<Category[]>([])
   const [uploadingImages, setUploadingImages] = React.useState<Set<string>>(new Set())
   const [isMainUploading, setIsMainUploading] = React.useState(false)
-  const [selectedCategories, setSelectedCategories] = React.useState<Set<string>>(new Set())
-  const [pendingCategorySelection, setPendingCategorySelection] = React.useState<string[]>([])
   const [basePriceText, setBasePriceText] = React.useState<string>("")
 
   // Form state
@@ -89,27 +86,6 @@ export default function Page() {
   const removeMainImage = () => {
     setFormData((prev) => ({ ...prev, imageUrl: '' }))
   }
-
-  const handleCategorySelectionChange = React.useCallback((selectedIds: string[]) => {
-    setPendingCategorySelection(selectedIds)
-  }, [])
-
-  // Convert categories to Ant Design TreeSelect format
-  const convertToTreeData = (categories: Category[]): any[] => {
-    return categories.map(category => ({
-      title: category.name,
-      value: category.id,
-      key: category.id,
-      children: category.subCategories && category.subCategories.length > 0 
-        ? convertToTreeData(category.subCategories) 
-        : undefined
-    }))
-  }
-
-  // Use useEffect to update selectedCategories after render
-  React.useEffect(() => {
-    setSelectedCategories(new Set(pendingCategorySelection))
-  }, [pendingCategorySelection])
 
   // Load categories
   React.useEffect(() => {
@@ -323,7 +299,7 @@ export default function Page() {
       if (!formData.basePrice || formData.basePrice <= 0) {
         throw new Error("Giá cơ bản phải lớn hơn 0")
       }
-      if (selectedCategories.size === 0) {
+      if (!formData.categoryId) {
         throw new Error("Danh mục là bắt buộc")
       }
       
@@ -346,7 +322,7 @@ export default function Page() {
         description: formData.description,
         imageUrl: formData.imageUrl,
         basePrice: parseInt((basePriceText || String(formData.basePrice)).replace(/,/g, ''), 10) || 0,
-        categoryId: Array.from(selectedCategories)[0], // Sử dụng danh mục đầu tiên được chọn
+        categoryId: formData.categoryId,
         options: validOptions,
         variants: variantsPayload // Gửi array với id: null
       }
@@ -526,25 +502,7 @@ export default function Page() {
                 <CardContent className="grid gap-4">
                   <div className="grid gap-2">
                     <Label htmlFor="category">Danh mục *</Label>
-                    <TreeSelect
-                      style={{ width: '100%' }}
-                      value={Array.from(selectedCategories)}
-                      onChange={handleCategorySelectionChange}
-                      treeData={convertToTreeData(categories)}
-                      treeCheckable={true}
-                      showCheckedStrategy={TreeSelect.SHOW_PARENT}
-                      placeholder="Chọn danh mục"
-                      maxTagCount="responsive"
-                      treeDefaultExpandAll={false}
-                      styles={{
-                        popup: {
-                          root: {
-                            maxHeight: 300,
-                            overflow: 'auto'
-                          }
-                        }
-                      }}
-                    />
+                    <CategorySelect id="category" categories={categories} value={formData.categoryId} onChange={(categoryId) => setFormData((prev) => ({ ...prev, categoryId }))} />
                   </div>
                 </CardContent>
               </Card>

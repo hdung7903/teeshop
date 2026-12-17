@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { AdminPage } from "@/components/admin/admin-page"
+import { RevenueChart } from "@/components/admin/revenue-chart"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Spinner } from "@/components/ui/spinner"
@@ -57,6 +58,7 @@ export default function RevenuePage() {
       ) : !totals ? (
         <div className="flex justify-center p-8"><Spinner className="h-8 w-8" /></div>
       ) : (
+        <>
         <div className="grid gap-4 md:grid-cols-3">
           {[
             ["Doanh thu", formatVND(totals.totalRevenue)],
@@ -69,6 +71,11 @@ export default function RevenuePage() {
             </Card>
           ))}
         </div>
+        <Card>
+          <CardHeader><CardTitle>Doanh thu theo ngày</CardTitle></CardHeader>
+          <CardContent><RevenueChart daily={totals.daily} /></CardContent>
+        </Card>
+        </>
       )}
     </AdminPage>
   )

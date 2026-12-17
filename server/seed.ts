@@ -174,7 +174,8 @@ export async function seed(db: Db) {
         variants: Object.keys(p.colors).flatMap((color, c) => sizes.map((size, s) => ({
           id: null, sku: `TC${String(index + 1).padStart(2, "0")}-C${c + 1}-${size.toUpperCase()}`,
           price: p.price + (size === "XXL" ? 20_000 : 0),
-          stock: p.soldOut?.includes(size) ? 0 : 12 + ((index * 7 + c * 5 + s * 11) % 40),
+          // Cứ 5 sản phẩm có một size gần hết, để thấy được cảnh báo tồn kho ở trang quản trị.
+          stock: p.soldOut?.includes(size) ? 0 : index % 5 === 2 && c === 0 && s === sizes.length - 1 ? 1 + (index % 4) : 12 + ((index * 7 + c * 5 + s * 11) % 40),
           optionValues: { COLOR: color, SIZE: size },
         }))),
       })

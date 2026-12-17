@@ -20,7 +20,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
 import { Plus, Trash2, X, Upload } from "lucide-react"
-import { TreeSelect } from "antd"
+import { CategorySelect } from "@/components/admin/category-select"
 import {
   SidebarInset,
   SidebarProvider,
@@ -511,18 +511,6 @@ export default function Page({ params }: PageProps) {
     }
   }
 
-  // Convert categories to TreeSelect format
-  const convertCategoriesToTreeData = (nodes: Category[]): any[] => {
-    return nodes.map((node) => ({
-      title: node.name,
-      value: node.id,
-      key: node.id,
-      children: node.subCategories && node.subCategories.length > 0 
-        ? convertCategoriesToTreeData(node.subCategories)
-        : undefined
-    }))
-  }
-
   return (
     <SidebarProvider>
       <AdminSidebar />
@@ -714,21 +702,7 @@ export default function Page({ params }: PageProps) {
                     
                     <div className="grid gap-2">
                       <Label htmlFor="category">Danh mục</Label>
-                      <TreeSelect
-                        style={{ width: '100%' }}
-                        value={categoryId}
-                        placeholder="Chọn danh mục"
-                        allowClear
-                        treeDefaultExpandAll
-                        onChange={(value) => setCategoryId(value)}
-                        treeData={convertCategoriesToTreeData(categories)}
-                        loading={isLoadingCategories}
-                        styles={{
-                          popup: {
-                            root: { maxHeight: 300, overflow: 'auto' }
-                          }
-                        }}
-                      />
+                      <CategorySelect id="category" categories={categories} value={categoryId} onChange={setCategoryId} />
                     </div>
                   </div>
                 </CardContent>

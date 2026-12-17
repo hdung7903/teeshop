@@ -241,3 +241,18 @@ test("giỏ hàng và đơn hàng dùng ảnh của đúng màu đã chọn", as
   const order = await user("orders", "POST", { ...SHIPPING, paymentMethod: "COD", orderItems: [{ productVariantId: variant.variantId, quantity: 1 }] })
   assert.ok(JSON.stringify((await user("orders?PageSize=1")).data).includes(black), JSON.stringify(order))
 })
+
+test("quản trị: doanh thu từng ngày khớp với tổng, cảnh báo phân loại sắp hết hàng", async () => {
+  const admin = await login("admin@teecraft.local")
+  const { data } = await admin("admin/revenue?Month=2&Year=2024")
+  assert.equal(data.daily.length, 29)
+  assert.equal(data.totalRevenue, 0)
+  const last = new Date(Date.now() - 30 * 86_400_000)
+  const month = (await admin(`admin/revenue?Month=${last.getMonth() + 1}&Year=${last.getFullYear()}`)).data
+  assert.ok(month.totalRevenue > 0)
+  assert.equal(month.daily.reduce((sum: number, d: any) => sum + d.revenue, 0), month.totalRevenue)
+  const { lowStock } = (await admin("admin/stats")).data
+  assert.ok(lowStock.length > 0 && lowStock.every((v: any) => v.stock <= 5 && v.imageUrl))
+  assert.deepEqual(lowStock.map((v: any) => v.stock), lowStock.map((v: any) => v.stock).sort((a: number, b: number) => a - b))
+  assert.equal((await (await login("khach@teecraft.local"))("admin/stats")).status, 403)
+})

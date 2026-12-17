@@ -5,6 +5,7 @@ import Link from "next/link"
 import { Pencil, Plus, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { AdminPage } from "@/components/admin/admin-page"
+import { flattenCategories } from "@/components/admin/category-select"
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
@@ -12,9 +13,6 @@ import { Button } from "@/components/ui/button"
 import { errorText } from "@/lib/api"
 import { deleteById, getAll } from "@/services/cartegoryServices"
 import type { Category } from "@/types/category"
-
-const flatten = (nodes: Category[], depth = 0): { category: Category; depth: number }[] =>
-  nodes.flatMap((category) => [{ category, depth }, ...flatten(category.subCategories ?? [], depth + 1)])
 
 export default function CategoriesPage() {
   const [categories, setCategories] = useState<Category[] | null>(null)
@@ -39,9 +37,9 @@ export default function CategoriesPage() {
       <ul className="divide-y rounded-lg border">
         {categories === null && <li className="p-4 text-muted-foreground">Đang tải...</li>}
         {categories?.length === 0 && <li className="p-4 text-muted-foreground">Chưa có danh mục nào.</li>}
-        {flatten(categories ?? []).map(({ category, depth }) => (
+        {flattenCategories(categories ?? []).map(({ category, depth }) => (
           <li key={category.id} className="flex items-center justify-between gap-2 py-2 pr-2" style={{ paddingLeft: 16 + depth * 24 }}>
-            <Link href={`/admin/categories/${category.id}`} className={`hover:underline ${depth ? "" : "font-medium"}`}>{category.name}</Link>
+            <Link href={`/admin/categories/${category.id}/edit`} className={`hover:underline ${depth ? "" : "font-medium"}`}>{category.name}</Link>
             <div className="flex shrink-0 gap-1">
               <Button variant="ghost" size="icon" asChild>
                 <Link href={`/admin/categories/${category.id}/edit`} aria-label={`Sửa ${category.name}`}><Pencil className="h-4 w-4" /></Link>
