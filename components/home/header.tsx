@@ -108,7 +108,7 @@ export function Header() {
             <Button variant="ghost" size="icon" aria-label="Giỏ hàng" className="relative hover:bg-green-50 dark:hover:bg-green-950 hover:text-green-600 transition-all">
               <ShoppingCart className="h-5 w-5" />
               {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-green-600 dark:bg-green-500 px-1 text-[10px] font-semibold text-white animate-pulse">
+                <span className="absolute -top-1 -right-1 inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-green-600 dark:bg-green-500 px-1 text-[10px] font-semibold text-white">
                   {cartCount}
                 </span>
               )}
@@ -142,11 +142,11 @@ export function Header() {
               </DropdownMenuTrigger>
               <DropdownMenuContent 
                 align="end" 
-                className="w-64 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-950 dark:to-emerald-950 border-green-200 dark:border-green-800"
+                className="w-64"
                 onPointerEnter={() => setIsDropdownOpen(true)}
                 onPointerLeave={() => setIsDropdownOpen(false)}
               >
-                <DropdownMenuLabel className="font-semibold text-green-900 dark:text-green-100">
+                <DropdownMenuLabel className="font-semibold">
                   <div className="flex items-center gap-2">
                     <UserCircle className="h-5 w-5" />
                     <div className="flex flex-col">

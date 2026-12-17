@@ -61,7 +61,7 @@ export function FeaturedProductsSection() {
     <section className="container mx-auto px-4 py-12">
       <div className="mb-8 flex items-end justify-between">
         <div>
-          <h2 className="text-2xl md:text-3xl font-bold tracking-wide antialiased font-[family-name:var(--font-playfair)]">Sản phẩm nổi bật</h2>
+          <h2 className="text-2xl md:text-3xl font-bold font-[family-name:var(--font-playfair)]">Sản phẩm nổi bật</h2>
           <p className="text-muted-foreground">Những mẫu mới nhất tại TEECRAFT</p>
         </div>
         <Link href="/products" className="text-sm font-medium underline underline-offset-4">Xem tất cả</Link>
@@ -100,7 +100,7 @@ export function FeaturedProductsSection() {
               <CardFooter className="pt-0">
                 <div className="flex gap-3 w-full">
                   <Link href={`/products/${product.id}`} className="flex-1">
-                    <Button className="w-full bg-green-600 hover:bg-green-700">Xem chi tiết</Button>
+                    <Button className="w-full">Xem chi tiết</Button>
                   </Link>
                 </div>
               </CardFooter>

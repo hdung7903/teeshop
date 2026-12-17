@@ -138,9 +138,9 @@ export default function ProfilePage() {
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
             {/* Profile Information */}
             <Card className="shadow-lg border-0 pt-0 overflow-hidden">
-              <CardHeader className="bg-gradient-to-r from-blue-50 to-indigo-50 border-b py-5 rounded-t-lg">
+              <CardHeader className="border-b bg-muted/40 py-5 rounded-t-lg">
                 <CardTitle className="flex items-center gap-2 text-xl">
-                  <User className="h-6 w-6 text-blue-600" />
+                  <User className="h-6 w-6 text-primary" />
                   Thông Tin Hồ Sơ
                 </CardTitle>
                 <CardDescription className="text-base">Cập nhật thông tin cá nhân của bạn</CardDescription>
@@ -201,7 +201,7 @@ export default function ProfilePage() {
                     <Alert className={profileMessage.type === 'success' ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'}>
                       <div className="flex items-center gap-2">
                         {profileMessage.type === 'success' ? (
-                          <CheckCircle className="h-4 w-4 text-green-600" />
+                          <CheckCircle className="h-4 w-4 text-primary" />
                         ) : (
                           <AlertCircle className="h-4 w-4 text-red-600" />
                         )}
@@ -226,9 +226,9 @@ export default function ProfilePage() {
 
             {/* Change Password */}
             <Card className="shadow-lg border-0 pt-0 overflow-hidden">
-              <CardHeader className="bg-gradient-to-r from-green-50 to-emerald-50 border-b py-5 rounded-t-lg">
+              <CardHeader className="border-b bg-muted/40 py-5 rounded-t-lg">
                 <CardTitle className="flex items-center gap-2 text-xl">
-                  <Lock className="h-6 w-6 text-green-600" />
+                  <Lock className="h-6 w-6 text-primary" />
                   Đổi Mật Khẩu
                 </CardTitle>
                 <CardDescription className="text-base">Cập nhật mật khẩu tài khoản của bạn</CardDescription>
@@ -310,7 +310,7 @@ export default function ProfilePage() {
                     <Alert className={passwordMessage.type === 'success' ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'}>
                       <div className="flex items-center gap-2">
                         {passwordMessage.type === 'success' ? (
-                          <CheckCircle className="h-4 w-4 text-green-600" />
+                          <CheckCircle className="h-4 w-4 text-primary" />
                         ) : (
                           <AlertCircle className="h-4 w-4 text-red-600" />
                         )}

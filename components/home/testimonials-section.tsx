@@ -17,15 +17,11 @@ export function TestimonialsSection() {
   if (reviews.length === 0) return null
 
   return (
-    <section className="py-20 bg-muted/30">
+    <section className="py-16 bg-muted/30">
       <div className="container mx-auto px-4">
-        <div className="text-center space-y-4 mb-16">
-          <h2 className="text-3xl lg:text-5xl font-bold text-balance tracking-wide antialiased font-[family-name:var(--font-playfair)]">
-            Khách hàng <span className="text-primary">nói gì</span>
-          </h2>
-          <p className="text-xl text-muted-foreground text-pretty max-w-3xl mx-auto">
-            Đánh giá từ những khách đã mua và nhận hàng tại TEECRAFT.
-          </p>
+        <div className="mb-10">
+          <h2 className="text-3xl font-bold font-[family-name:var(--font-playfair)]">Khách hàng nói gì</h2>
+          <p className="text-muted-foreground">Đánh giá từ những khách đã mua và nhận hàng tại TEECRAFT.</p>
         </div>
 
         <div className="grid grid-cols-1 gap-8 md:grid-cols-3">

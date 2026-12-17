@@ -17,7 +17,7 @@ export function Footer() {
   return (
     <footer id="contact" className="bg-card border-t border-border">
       <div className="container mx-auto px-4 py-16">
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
           <div className="space-y-4">
             <div className="flex items-center space-x-2">
             <div className="h-8 w-8 rounded-lg flex items-center justify-center">
@@ -91,38 +91,13 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <a href="/checkout" className="hover:text-primary transition-colors">
-                  {"Thanh Toán"}
+                <a href="/auth/login" className="hover:text-primary transition-colors">
+                  {"Đăng Nhập"}
                 </a>
               </li>
             </ul>
           </div>
 
-          <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-foreground">{"Công Ty"}</h3>
-            <ul className="space-y-2 text-muted-foreground">
-              <li>
-                <a href="/about" className="hover:text-primary transition-colors">
-                  {"Về Chúng Tôi"}
-                </a>
-              </li>
-              <li>
-                <a href="/contact" className="hover:text-primary transition-colors">
-                  {"Liên Hệ"}
-                </a>
-              </li>
-              <li>
-                <a href="/auth/login" className="hover:text-primary transition-colors">
-                  {"Đăng Nhập"}
-                </a>
-              </li>
-              <li>
-                <a href="/auth/register" className="hover:text-primary transition-colors">
-                  {"Đăng Ký"}
-                </a>
-              </li>
-            </ul>
-          </div>
         </div>
 
         <div className="border-t border-border mt-12 pt-8 text-center text-muted-foreground">

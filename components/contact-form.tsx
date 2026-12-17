@@ -39,8 +39,8 @@ export function ContactForm({ email }: { email: string }) {
         <Label htmlFor="message" className="text-base font-medium">Tin nhắn</Label>
         <Textarea id="message" name="message" required rows={6} className="mt-2" placeholder="Hãy cho chúng tôi biết chúng tôi có thể giúp gì cho bạn..." />
       </div>
-      <Button className="w-full h-12 bg-gradient-to-r from-green-600 to-yellow-500 hover:from-green-700 hover:to-yellow-600 text-white font-semibold text-base shadow-lg hover:shadow-xl transition-all">
-        <Send className="h-5 w-5 mr-2" />
+      <Button className="w-full">
+        <Send className="h-4 w-4" />
         Soạn email
       </Button>
     </form>
