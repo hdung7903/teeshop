@@ -1,6 +1,7 @@
 import { randomInt } from "node:crypto"
 import { and, asc, desc, eq, inArray, isNull, lt, or, sql, type SQL } from "drizzle-orm"
 import { z } from "zod"
+import { variantImage } from "./catalog"
 import type { Db } from "./db"
 import { badRequest, notFound } from "./http"
 import { discountLines } from "./pricing"
@@ -29,7 +30,7 @@ export const orderInput = z.object({
 
 /** Giá luôn lấy từ database; số tiền phía trình duyệt gửi lên không được tin dùng. */
 export async function quote(db: Db, userId: string, lines: z.infer<typeof orderLines>, code?: string) {
-  const rows = await db.select({ variant: variants, product: products }).from(variants)
+  const rows = await db.select({ variant: variants, product: products, image: variantImage }).from(variants)
     .innerJoin(products, eq(products.id, variants.productId))
     .where(and(inArray(variants.id, lines.map((l) => l.productVariantId)), eq(variants.isActive, true), isNull(products.deletedAt)))
   const byId = new Map(rows.map((r) => [r.variant.id, r]))
@@ -112,7 +113,7 @@ export async function createOrder(db: Db, userId: string, input: z.infer<typeof 
     await tx.insert(orderItems).values(q.items.map((item, n) => ({
       orderId: order.id, productId: item.product.id, variantId: item.variant.id, designId: item.design?.id,
       name: `${item.product.name} (${Object.values(item.variant.optionValues).join(", ")})`,
-      variantSku: item.variant.sku, imageUrl: item.design?.templates[0]?.designImageUrl ?? item.product.imageUrl,
+      variantSku: item.variant.sku, imageUrl: item.design?.templates[0]?.designImageUrl ?? item.image,
       unitPrice: item.unitPrice, quantity: item.quantity, discountAmount: q.discounts[n],
       voucherCode: q.discounts[n] ? q.voucher!.code : null,
       voucherPercent: q.voucher?.discountType === "PERCENT" && q.discounts[n] ? q.voucher.discountValue : 0,

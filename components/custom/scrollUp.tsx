@@ -53,7 +53,7 @@ export default function ScrollUp({ threshold = 200, className, positionClass = "
       }
     >
       <Button
-        aria-label="Scroll to top"
+        aria-label="Lên đầu trang"
         size="icon"
         variant="secondary"
         className="rounded-full shadow-lg hover:shadow-xl"

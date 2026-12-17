@@ -193,7 +193,7 @@ export default function OrdersPage() {
   const canNext = pageNumber < totalPages
 
   return (
-    <div className="bg-gradient-to-br from-background via-background to-primary/5">
+    <div className="bg-background">
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-5xl mx-auto">
           <div className="mb-8">
@@ -262,7 +262,7 @@ export default function OrdersPage() {
                         </div>
                         <div className="flex gap-2">
                           <Button 
-                            variant="outline" 
+                            variant="outline" size="sm"
                             onClick={() => openDetail(o.orderId)}
                             className="gap-2"
                           >

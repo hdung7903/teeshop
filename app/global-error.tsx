@@ -1,40 +1,18 @@
 "use client"
 
+import "./globals.css"
+import { MessagePage } from "@/components/message-page"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { AlertTriangle, RefreshCw } from "lucide-react"
 
-export default function GlobalError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string }
-  reset: () => void
-}) {
+/** Chỉ hiện khi chính layout gốc bị lỗi, nên phải tự có thẻ html và body. */
+export default function GlobalError({ reset }: { reset: () => void }) {
   return (
-    <html>
+    <html lang="vi">
       <body>
-        <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 flex items-center justify-center p-4">
-          <Card className="w-full max-w-md">
-            <CardContent className="p-8 text-center">
-              <div className="mb-6">
-                <AlertTriangle className="h-16 w-16 text-destructive mx-auto mb-4" />
-                <h1 className="text-2xl font-bold text-foreground mb-2">Application Error</h1>
-                <p className="text-muted-foreground mb-4">
-                  A critical error occurred. Please refresh the page or try again later.
-                </p>
-                {error.digest && (
-                  <p className="text-xs text-muted-foreground bg-muted p-2 rounded">Error ID: {error.digest}</p>
-                )}
-              </div>
-
-              <Button onClick={reset} className="w-full">
-                <RefreshCw className="h-4 w-4 mr-2" />
-                Reload Application
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
+        <title>Có lỗi xảy ra - TEECRAFT</title>
+        <MessagePage title="Có lỗi xảy ra" text="Trang chưa tải được, bạn thử lại sau ít phút nhé.">
+          <Button onClick={reset}>Thử lại</Button>
+        </MessagePage>
       </body>
     </html>
   )

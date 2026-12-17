@@ -1,7 +1,6 @@
 import type React from "react";
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Poppins, Roboto_Mono, Playfair_Display } from "next/font/google";
-import { Suspense } from "react";
+import { Inter, JetBrains_Mono, Roboto_Mono, Playfair_Display } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
@@ -12,12 +11,6 @@ const inter = Inter({
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-jetbrains-mono",
-  display: "swap",
-});
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-poppins",
   display: "swap",
 });
 const robotoMono = Roboto_Mono({
@@ -35,42 +28,22 @@ const playfairDisplay = Playfair_Display({
 import { Toaster } from "sonner";
 import { AppShell } from "@/components/layout/app-shell";
 import { ReduxProvider } from "@/components/providers/redux-provider";
-import { PageLoadingSpinner } from "@/components/ui/loading-spinner";
+import { baseUrl } from "@/lib/site";
 import { NavigationLoading } from "@/components/ui/navigation-loading";
 import GlobalFloaters from "@/components/custom/global-floaters";
 import { ClientOnly } from "@/components/ui/client-only";
 
+const title = "TEECRAFT - Thời trang hằng ngày và in áo theo yêu cầu";
+const description =
+  "Quần áo nam nữ mặc hằng ngày và in áo thun theo hình của bạn. Giao hàng toàn quốc, thanh toán khi nhận hàng hoặc chuyển khoản.";
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'),
-  title: "TeeCraft - Every Shirt Tells A Story",
-  description:
-  "Thời trang nam nữ mặc hằng ngày và dịch vụ in áo thun theo yêu cầu. Giao hàng toàn quốc, thanh toán khi nhận hàng hoặc chuyển khoản.",
-  generator: "hdung7903",
-  icons: [
-    {
-      rel: 'icon',
-      type: 'image/png',
-      url: '/branch.png',
-      sizes: 'any',
-    },
-    {
-      rel: 'apple-touch-icon',
-      type: 'image/png',
-      url: '/branch.png',
-    },
-  ],
-  openGraph: {
-    title: "TeeCraft - Every Shirt Tells A Story",
-    description: "Thời trang nam nữ mặc hằng ngày và dịch vụ in áo thun theo yêu cầu. Giao hàng toàn quốc, thanh toán khi nhận hàng hoặc chuyển khoản.",
-    images: ["/branch.png"],
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "TeeCraft - Every Shirt Tells A Story",
-    description: "Thời trang nam nữ mặc hằng ngày và dịch vụ in áo thun theo yêu cầu. Giao hàng toàn quốc, thanh toán khi nhận hàng hoặc chuyển khoản.",
-    images: ["/branch.png"],
-  },
+  metadataBase: new URL(baseUrl),
+  title: { default: title, template: "%s - TEECRAFT" },
+  description,
+  icons: { icon: "/branch.png", apple: "/branch.png" },
+  openGraph: { title, description, images: ["/landing.png"], type: "website", locale: "vi_VN", siteName: "TEECRAFT" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({
@@ -81,7 +54,7 @@ export default function RootLayout({
   return (
     <html lang="vi" suppressHydrationWarning={true}>
       <body
-        className={`font-sans ${inter.variable} ${jetbrainsMono.variable} ${poppins.variable} ${robotoMono.variable} ${playfairDisplay.variable}`}
+        className={`font-sans ${inter.variable} ${jetbrainsMono.variable} ${robotoMono.variable} ${playfairDisplay.variable}`}
         suppressHydrationWarning={true}
       >
         <ReduxProvider>
@@ -89,7 +62,7 @@ export default function RootLayout({
             <Toaster />
           </ClientOnly>
           <AppShell>
-            <Suspense fallback={<PageLoadingSpinner />}>{children}</Suspense>
+            {children}
           </AppShell>
           <ClientOnly>
             <GlobalFloaters />

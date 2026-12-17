@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm"
 import { z } from "zod"
 import {
-  consumeCode, createSession, destroySession, DUMMY_HASH, hashPassword, issueCode, toProfile, verifyPassword, type SessionUser,
+  consumeCode, createSession, destroySession, DUMMY_HASH, hashPassword, isDemoAccount, issueCode, toProfile, verifyPassword, type SessionUser,
 } from "@/server/auth"
 import type { Db } from "@/server/db"
 import { badRequest, clientIp, HttpError, notFound, rateLimit, route } from "@/server/http"
@@ -70,7 +70,7 @@ const actions: Record<string, (i: Input) => Promise<unknown>> = {
     }
     await rateLimit(db, `mail:${clientIp(req)}`, 5, 15)
     const user = await findUser(db, input.email)
-    if (user) await sendCode(user.email, "reset", await issueCode(db, user.email, "reset"))
+    if (user && !isDemoAccount(user)) await sendCode(user.email, "reset", await issueCode(db, user.email, "reset"))
   },
 
   async "reset-password"({ req, db, body }) {
@@ -84,6 +84,7 @@ const actions: Record<string, (i: Input) => Promise<unknown>> = {
 
   async "change-password"({ db, user, body }) {
     if (!user) throw new HttpError(401, "UNAUTHORIZED", "Vui lòng đăng nhập để tiếp tục")
+    if (isDemoAccount(user)) throw new HttpError(403, "DEMO_ACCOUNT", "Đây là tài khoản demo dùng chung nên không đổi được mật khẩu")
     await rateLimit(db, `change-password:${user.id}`, 10, 15)
     const input = await body(z.object({ currentPassword: z.string().max(200), newPassword: password }))
     if (!(await verifyPassword(input.currentPassword, user.passwordHash))) throw badRequest("Mật khẩu hiện tại không đúng", "WRONG_PASSWORD")

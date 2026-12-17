@@ -66,7 +66,7 @@ export default function VerifyEmailPage() {
     <div className="min-h-[calc(100dvh-8rem)] flex items-center justify-center px-4">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle className="text-2xl">Xác thực email của bạn</CardTitle>
+          <CardTitle className="text-2xl"><h1>Xác thực email của bạn</h1></CardTitle>
           <CardDescription>Nhập mã 6 chữ số được gửi đến email của bạn</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -94,7 +94,7 @@ export default function VerifyEmailPage() {
           {!emailSent && !success && (
             <Alert>
               <AlertDescription>
-                Nhấn "Gửi Mã Xác Thực" để nhận mã xác thực qua email.
+                Nhấn "Gửi mã xác thực" để nhận mã xác thực qua email.
               </AlertDescription>
             </Alert>
           )}
@@ -126,7 +126,7 @@ export default function VerifyEmailPage() {
 
           <div className="space-y-3">
             <Button className="w-full" onClick={onVerify} disabled={isLoading || !email || code.length !== 6}>
-              Xác Thực Email
+              Xác thực email
             </Button>
             <Button 
               variant="ghost" 
@@ -134,7 +134,7 @@ export default function VerifyEmailPage() {
               onClick={onResend} 
               disabled={isLoading || !email || cooldownTime > 0}
             >
-              {cooldownTime > 0 ? `Gửi lại sau ${cooldownTime}s` : emailSent ? 'Gửi Lại Mã' : 'Gửi Mã Xác Thực'}
+              {cooldownTime > 0 ? `Gửi lại sau ${cooldownTime}s` : emailSent ? 'Gửi lại mã' : 'Gửi mã xác thực'}
             </Button>
           </div>
         </CardContent>

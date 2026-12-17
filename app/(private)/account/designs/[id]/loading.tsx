@@ -4,7 +4,7 @@ import { Separator } from "@/components/ui/separator"
 
 export default function DesignDetailLoading() {
   return (
-    <div className="bg-gradient-to-br from-background via-background to-primary/5">
+    <div className="bg-background">
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-6xl mx-auto">
           {/* Header Skeleton */}

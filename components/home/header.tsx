@@ -76,28 +76,28 @@ export function Header() {
             href="/products" 
             className="text-foreground hover:text-green-600 dark:hover:text-green-400 transition-all font-medium relative group"
           >
-            Sản Phẩm
+            Sản phẩm
             <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-green-600 dark:bg-green-400 transition-all group-hover:w-full"></span>
           </Link>
           <Link 
             href="/design" 
             className="text-foreground hover:text-green-600 dark:hover:text-green-400 transition-all font-medium relative group"
           >
-            In Áo Theo Yêu Cầu
+            In áo theo yêu cầu
             <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-green-600 dark:bg-green-400 transition-all group-hover:w-full"></span>
           </Link>
           <Link 
             href="/about" 
             className="text-foreground hover:text-green-600 dark:hover:text-green-400 transition-all font-medium relative group"
           >
-            Về Chúng Tôi
+            Về chúng tôi
             <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-green-600 dark:bg-green-400 transition-all group-hover:w-full"></span>
           </Link>
           <Link 
             href="/contact" 
             className="text-foreground hover:text-green-600 dark:hover:text-green-400 transition-all font-medium relative group"
           >
-            Liên Hệ
+            Liên hệ
             <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-green-600 dark:bg-green-400 transition-all group-hover:w-full"></span>
           </Link>
         </nav>
@@ -161,19 +161,19 @@ export function Header() {
                 <DropdownMenuItem asChild className="cursor-pointer hover:bg-green-100 dark:hover:bg-green-900 focus:bg-green-100 dark:focus:bg-green-900">
                   <Link href="/account" className="flex items-center gap-3 py-2">
                     <User className="h-4 w-4 text-green-600 dark:text-green-400" />
-                    <span className="font-medium">Tài Khoản</span>
+                    <span className="font-medium">Tài khoản</span>
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild className="cursor-pointer hover:bg-green-100 dark:hover:bg-green-900 focus:bg-green-100 dark:focus:bg-green-900">
                   <Link href="/account/orders" className="flex items-center gap-3 py-2">
                     <Package className="h-4 w-4 text-green-600 dark:text-green-400" />
-                    <span className="font-medium">Đơn Hàng Của Tôi</span>
+                    <span className="font-medium">Đơn hàng của tôi</span>
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild className="cursor-pointer hover:bg-green-100 dark:hover:bg-green-900 focus:bg-green-100 dark:focus:bg-green-900">
                   <Link href="/account/designs" className="flex items-center gap-3 py-2">
                     <Palette className="h-4 w-4 text-green-600 dark:text-green-400" />
-                    <span className="font-medium">Thiết Kế Của Tôi</span>
+                    <span className="font-medium">Thiết kế của tôi</span>
                   </Link>
                 </DropdownMenuItem>
                 {user.roles?.includes('Administrator') && (
@@ -182,7 +182,7 @@ export function Header() {
                     <DropdownMenuItem asChild className="cursor-pointer hover:bg-green-100 dark:hover:bg-green-900 focus:bg-green-100 dark:focus:bg-green-900">
                       <Link href="/admin/dashboard" className="flex items-center gap-3 py-2">
                         <Shield className="h-4 w-4 text-green-600 dark:text-green-400" />
-                        <span className="font-medium">Quản Trị Viên</span>
+                        <span className="font-medium">Quản trị viên</span>
                       </Link>
                     </DropdownMenuItem>
                   </>
@@ -193,14 +193,14 @@ export function Header() {
                   className="cursor-pointer flex items-center gap-3 py-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950 focus:bg-red-50 dark:focus:bg-red-950 focus:text-red-600 dark:focus:text-red-400"
                 >
                   <LogOut className="h-4 w-4" />
-                  <span className="font-medium">Đăng Xuất</span>
+                  <span className="font-medium">Đăng xuất</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
             <Link href="/auth/login">
               <Button variant="outline" className="hidden md:flex bg-transparent hover:bg-green-50 dark:hover:bg-green-950 hover:text-green-600 hover:border-green-300 transition-all">
-                Đăng Nhập
+                Đăng nhập
               </Button>
             </Link>
           )}
@@ -224,28 +224,28 @@ export function Header() {
                     className="text-foreground hover:text-green-600 dark:hover:text-green-400 transition-colors py-3 px-2 rounded-md hover:bg-green-50 dark:hover:bg-green-950 font-medium"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
-                    Sản Phẩm
+                    Sản phẩm
                   </Link>
                   <Link 
                     href="/design" 
                     className="text-foreground hover:text-green-600 dark:hover:text-green-400 transition-colors py-3 px-2 rounded-md hover:bg-green-50 dark:hover:bg-green-950 font-medium"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
-                    In Áo Theo Yêu Cầu
+                    In áo theo yêu cầu
                   </Link>
                   <Link 
                     href="/about" 
                     className="text-foreground hover:text-green-600 dark:hover:text-green-400 transition-colors py-3 px-2 rounded-md hover:bg-green-50 dark:hover:bg-green-950 font-medium"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
-                    Về Chúng Tôi
+                    Về chúng tôi
                   </Link>
                   <Link 
                     href="/contact" 
                     className="text-foreground hover:text-green-600 dark:hover:text-green-400 transition-colors py-3 px-2 rounded-md hover:bg-green-50 dark:hover:bg-green-950 font-medium"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
-                    Liên Hệ
+                    Liên hệ
                   </Link>
                 </nav>
 
@@ -257,7 +257,7 @@ export function Header() {
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     <ShoppingCart className="h-5 w-5" />
-                    <span>Giỏ Hàng</span>
+                    <span>Giỏ hàng</span>
                     {cartCount > 0 && (
                       <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-green-600 dark:bg-green-500 px-2 text-[10px] font-semibold text-white">
                         {cartCount}
@@ -278,7 +278,7 @@ export function Header() {
                         onClick={() => setIsMobileMenuOpen(false)}
                       >
                         <User className="h-5 w-5" />
-                        <span>Tài Khoản</span>
+                        <span>Tài khoản</span>
                       </Link>
                       <Link 
                         href="/account/orders" 
@@ -286,7 +286,7 @@ export function Header() {
                         onClick={() => setIsMobileMenuOpen(false)}
                       >
                         <Package className="h-5 w-5" />
-                        <span>Đơn Hàng</span>
+                        <span>Đơn hàng</span>
                       </Link>
                       <Link 
                         href="/account/designs" 
@@ -294,7 +294,7 @@ export function Header() {
                         onClick={() => setIsMobileMenuOpen(false)}
                       >
                         <Palette className="h-5 w-5" />
-                        <span>Thiết Kế Của Tôi</span>
+                        <span>Thiết kế của tôi</span>
                       </Link>
                       {user.roles?.includes('Administrator') && (
                         <Link 
@@ -303,7 +303,7 @@ export function Header() {
                           onClick={() => setIsMobileMenuOpen(false)}
                         >
                           <Shield className="h-5 w-5" />
-                          <span>Quản Trị</span>
+                          <span>Quản trị</span>
                         </Link>
                       )}
                       <button 
@@ -311,7 +311,7 @@ export function Header() {
                         className="flex items-center gap-3 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 transition-colors py-2 px-2 rounded-md hover:bg-red-50 dark:hover:bg-red-950 w-full text-left mt-2"
                       >
                         <LogOut className="h-5 w-5" />
-                        <span>Đăng Xuất</span>
+                        <span>Đăng xuất</span>
                       </button>
                     </div>
                   ) : (
@@ -322,7 +322,7 @@ export function Header() {
                         onClick={() => setIsMobileMenuOpen(false)}
                       >
                         <Button variant="outline" className="w-full hover:bg-green-50 dark:hover:bg-green-950 hover:text-green-600 hover:border-green-400 transition-all">
-                          Đăng Nhập
+                          Đăng nhập
                         </Button>
                       </Link>
                     </div>

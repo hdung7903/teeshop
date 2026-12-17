@@ -3,13 +3,13 @@ import Link from "next/link"
 import { LoginForm } from "@/components/auth/login-form"
 
 export const metadata: Metadata = {
-  title: "Đăng nhập - TEECRAFT",
+  title: "Đăng nhập",
   description: "Đăng nhập vào tài khoản TEECRAFT của bạn",
 }
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background to-muted px-4">
+    <div className="min-h-screen flex items-center justify-center bg-muted/40 px-4">
       <div className="w-full max-w-md">
         <div className="bg-card rounded-lg shadow-lg border p-8">
           <div className="text-center mb-8">

@@ -53,6 +53,9 @@ export async function getSessionUser(db: Db): Promise<SessionUser | null> {
   return row?.user ?? null
 }
 
+/** Tài khoản khách mẫu có mật khẩu công khai: ai cũng vào được nên không cho đổi hồ sơ hay mật khẩu. */
+export const isDemoAccount = (u: SessionUser) => u.role !== "Administrator" && u.email.endsWith("@teecraft.local")
+
 export const toProfile = (u: SessionUser) => ({
   id: u.id, email: u.email, fullName: u.fullName, phone: u.phone ?? "", bio: u.bio ?? "",
   roles: [u.role], isBanned: u.isBanned,

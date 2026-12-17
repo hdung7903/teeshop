@@ -22,11 +22,14 @@ import {
   Unlock,
   MoveUp,
   MoveDown,
+  Type,
   Upload,
   Image as ImageIcon,
 } from "lucide-react";
 
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 // Types
 interface BaseDecoration {
@@ -153,7 +156,7 @@ function resizeDecoration(
 function drawSelection(ctx: CanvasRenderingContext2D, dec: Decoration) {
   ctx.globalAlpha = 1;
   ctx.shadowColor = "transparent";
-  ctx.strokeStyle = "#3b82f6";
+  ctx.strokeStyle = "#43963d";
   ctx.fillStyle = "#ffffff";
   ctx.lineWidth = 3;
   ctx.setLineDash([8, 4]);
@@ -196,6 +199,33 @@ const loadImage = (src: string, error = "Không tải được ảnh mẫu áo")
     img.onerror = () => reject(new Error(error));
     img.src = src;
   });
+
+// Tên biến CSS của các font đã nạp trong app/layout.tsx.
+const FONTS = [
+  { label: "Không chân", variable: "--font-inter" },
+  { label: "Có chân", variable: "--font-playfair" },
+  { label: "Đơn cách", variable: "--font-roboto-mono" },
+];
+
+/** Biến chữ thành ảnh PNG nền trong. Nhờ vậy chữ dùng chung mọi thao tác và đường in với hình. */
+async function renderText(text: string, fontVariable: string, color: string) {
+  const family = getComputedStyle(document.body).getPropertyValue(fontVariable) || "sans-serif";
+  const font = (size: number) => `700 ${size}px ${family}`;
+  await document.fonts.load(font(100), text);
+  const ctx = document.createElement("canvas").getContext("2d")!;
+  ctx.font = font(100);
+  const size = Math.min(300, (100 * (MAX_PRINT_SIZE - 100)) / ctx.measureText(text).width);
+  ctx.font = font(size);
+  const { width } = ctx.measureText(text);
+  ctx.canvas.width = Math.ceil(width + size * 0.2);
+  ctx.canvas.height = Math.ceil(size * 1.5); // đủ chỗ cho dấu tiếng Việt
+  ctx.font = font(size); // đổi cỡ canvas làm mất font đã đặt
+  ctx.fillStyle = color;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, ctx.canvas.width / 2, ctx.canvas.height / 2);
+  return ctx.canvas.toDataURL("image/png");
+}
 
 /** Dựng ảnh xem trước của một mặt áo trên canvas riêng, không đụng tới canvas đang hiển thị. */
 async function renderSide(background: string, decorations: Decoration[]) {
@@ -289,6 +319,9 @@ export default function TShirtDesigner({
   const [uploadingImage, setUploadingImage] = useState(false);
   const [name, setName] = useState("Thiết kế của tôi");
   const [savingDesign, setSavingDesign] = useState(false);
+  const [text, setText] = useState("");
+  const [textColor, setTextColor] = useState("#111111");
+  const [textFont, setTextFont] = useState(FONTS[0].variable);
   // Image library states
   const [suggestedImages, setSuggestedImages] = useState<
     Array<{ id?: string; url: string; name: string }>
@@ -581,6 +614,14 @@ export default function TShirtDesigner({
     reader.readAsDataURL(file);
   };
 
+  const addText = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const value = text.trim();
+    if (!value) return;
+    await addImageDecoration(await renderText(value, textFont, textColor), value);
+    setText("");
+  };
+
   const toggleVisibility = (id: number) => {
     setDecorations(
       decorations.map((d) =>
@@ -681,79 +722,84 @@ export default function TShirtDesigner({
   const getSideLabel = (side: Side): string => {
     switch (side) {
       case "front":
-        return "Mặt Trước";
+        return "Mặt trước";
       case "back":
-        return "Mặt Sau";
+        return "Mặt sau";
       case "leftSleeve":
-        return "Tay Trái";
+        return "Tay trái";
       case "rightSleeve":
-        return "Tay Phải";
+        return "Tay phải";
       default:
-        return "Mặt Trước";
+        return "Mặt trước";
     }
   };
 
   return (
     <div className="w-full h-full bg-gray-50 flex flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
-      <div className="order-2 max-h-72 w-full bg-white border-r flex-shrink-0 flex flex-col overflow-hidden lg:order-none lg:max-h-none lg:w-64">
+      <div className="order-2 w-full bg-white border-r flex-shrink-0 flex flex-col overflow-hidden lg:order-none lg:w-64">
         <div className="p-4 flex-shrink-0">
-          <div className="mb-4">
-            <h3 className="font-semibold mb-2 text-sm">Thêm Hình Ảnh</h3>
-            <div className="space-y-2">
-              <input
-                type="file"
-                accept="image/png,image/jpeg,image/webp,image/gif"
-                onChange={handleDecorationImageUpload}
-                className="hidden"
-                id="decoration-image-upload"
-              />
-              <button
-                onClick={() =>
-                  document.getElementById("decoration-image-upload")?.click()
-                }
-                disabled={uploadingImage}
-                className="w-full bg-blue-500 text-white px-3 py-2 rounded hover:bg-blue-600 flex items-center justify-center gap-2 font-medium text-sm disabled:opacity-50"
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            onChange={handleDecorationImageUpload}
+            className="hidden"
+            id="decoration-image-upload"
+          />
+          <Button
+            className="w-full"
+            disabled={uploadingImage}
+            onClick={() => document.getElementById("decoration-image-upload")?.click()}
+          >
+            <Upload size={16} /> {uploadingImage ? "Đang tải..." : "Tải hình lên"}
+          </Button>
+
+          <form onSubmit={addText} className="mt-4 space-y-2 border-t pt-4">
+            <label htmlFor="design-text" className="text-sm font-semibold">Thêm chữ</label>
+            <Input
+              id="design-text"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              maxLength={40}
+              placeholder="Nhập chữ muốn in"
+              style={{ fontFamily: `var(${textFont})` }}
+            />
+            <div className="flex gap-2">
+              <select
+                value={textFont}
+                onChange={(e) => setTextFont(e.target.value)}
+                aria-label="Kiểu chữ"
+                className="h-9 min-w-0 flex-1 rounded-md border border-input bg-background px-2 text-sm"
               >
-                <Upload size={16} />{" "}
-                {uploadingImage ? "Đang Tải..." : "Tải Hình Ảnh"}
-              </button>
+                {FONTS.map((f) => (
+                  <option key={f.variable} value={f.variable}>{f.label}</option>
+                ))}
+              </select>
+              <input
+                type="color"
+                value={textColor}
+                onChange={(e) => setTextColor(e.target.value)}
+                aria-label="Màu chữ"
+                className="h-9 w-10 cursor-pointer rounded-md border border-input bg-background p-1"
+              />
+              <Button type="submit" variant="outline" size="icon" disabled={!text.trim() || uploadingImage} aria-label="Thêm chữ vào áo">
+                <Type size={16} />
+              </Button>
             </div>
-          </div>
+          </form>
         </div>
 
         {/* Image Library - Suggested Images */}
         <div className="flex-1 overflow-hidden flex flex-col px-4 pb-4 min-h-0">
           <div className="flex items-center justify-between mb-3 flex-shrink-0">
             <div className="flex items-center gap-2">
-              <ImageIcon size={16} className="text-green-600" />
+              <ImageIcon size={16} className="text-primary" />
               <h3 className="font-semibold text-sm">
-                Hình Có Sẵn (
-                {loadingSampleImages ? "..." : suggestedImages.length})
+                Hình có sẵn
               </h3>
               {loadingSampleImages && (
-                <div className="w-4 h-4 border-2 border-purple-600 border-t-transparent rounded-full animate-spin"></div>
+                <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
               )}
             </div>
-            <button
-              onClick={loadSampleImages}
-              disabled={loadingSampleImages}
-              className="p-1.5 text-gray-500 hover:text-purple-600 hover:bg-purple-50 rounded transition-colors disabled:opacity-50"
-              title="Làm mới ảnh mẫu"
-            >
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                />
-              </svg>
-            </button>
           </div>
           {loadingSampleImages ? (
             <div className="text-center py-8 text-gray-400 text-xs bg-gray-50 rounded-lg border border-dashed border-gray-300">
@@ -777,7 +823,7 @@ export default function TShirtDesigner({
                       onClick={() => {
                         addImageDecoration(img.url, img.name, img.id);
                       }}
-                      className="aspect-square rounded-lg overflow-hidden border-2 border-gray-200 hover:border-purple-500 active:border-purple-600 transition-all hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] group relative flex-shrink-0"
+                      className="aspect-square rounded-lg overflow-hidden border-2 border-gray-200 hover:border-primary transition-all hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] group relative flex-shrink-0"
                       style={{
                         backgroundColor: "#ffffff",
                         backgroundImage: `
@@ -807,7 +853,7 @@ export default function TShirtDesigner({
 
                       {/* Hover overlay with higher z-index */}
                       <div className="absolute inset-0 bg-opacity-0 group-hover:bg-opacity-20 transition-all flex items-center justify-center pointer-events-none z-10">
-                        <span className="text-white opacity-0 group-hover:opacity-100 text-xs font-semibold bg-purple-600 px-3 py-1 rounded-full transform scale-75 group-hover:scale-100 transition-transform shadow-lg pointer-events-none">
+                        <span className="text-white opacity-0 group-hover:opacity-100 text-xs font-semibold bg-primary px-3 py-1 rounded-full transform scale-75 group-hover:scale-100 transition-transform shadow-lg pointer-events-none">
                           + Thêm
                         </span>
                       </div>
@@ -823,7 +869,7 @@ export default function TShirtDesigner({
       <div className="order-1 flex flex-col min-w-0 lg:order-none lg:flex-1">
         <div className="bg-white border-b p-3 flex items-center justify-between gap-4 flex-shrink-0">
           <div className="flex items-center gap-3">
-            <h1 className="hidden text-xl font-bold xl:block">Thiết Kế Áo</h1>
+            <h1 className="sr-only">Thiết kế áo</h1>
             <div className="flex items-center gap-2">
               {/* Dropdown selector for sides */}
               <div className="relative">
@@ -833,7 +879,7 @@ export default function TShirtDesigner({
                     setSelectedId(null);
                     setCurrentSide(e.target.value as Side);
                   }}
-                  className="px-3 py-1.5 rounded text-sm border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 appearance-none pr-8"
+                  className="px-3 py-1.5 rounded text-sm border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-ring  appearance-none pr-8"
                   disabled={sideOrder.length === 0}
                 >
                   {sideOrder.map((side) => (
@@ -869,20 +915,16 @@ export default function TShirtDesigner({
               />
             </div>
           </div>
-          <button
-            onClick={saveDesign}
-            disabled={savingDesign}
-            className="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 font-medium text-sm disabled:opacity-60"
-          >
-            {savingDesign ? "Đang lưu..." : "Lưu Thiết Kế"}
-          </button>
+          <Button onClick={saveDesign} disabled={savingDesign} className="shrink-0">
+            {savingDesign ? "Đang lưu..." : "Lưu"}
+          </Button>
         </div>
 
-        <div className="flex-1 p-4 overflow-hidden flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200 min-h-0 min-w-0 flex-shrink-0 relative">
+        <div className="flex-1 p-4 overflow-hidden flex items-center justify-center bg-muted min-h-0 min-w-0 flex-shrink-0 relative">
           {imageLoading && (
             <div className="absolute inset-0 flex items-center justify-center bg-white bg-opacity-80 z-10">
               <div className="text-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
                 <p className="text-gray-600 font-medium">
                   Đang tải hình ảnh...
                 </p>
@@ -893,7 +935,7 @@ export default function TShirtDesigner({
             ref={canvasRef}
             width={615}
             height={615}
-            className="bg-white shadow-2xl rounded flex-shrink-0"
+            className="bg-white rounded shadow flex-shrink-0"
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
@@ -910,21 +952,7 @@ export default function TShirtDesigner({
 
       <div className="order-3 w-full bg-white border-l flex-shrink-0 lg:order-none lg:w-64 lg:overflow-y-auto">
         <div className="p-4">
-          <h2 className="text-lg font-bold mb-4">Các lớp hình</h2>
-
-          {/* Current Side Info */}
-          <div className="mb-3 p-3 bg-blue-50 border-2 border-blue-200 rounded">
-            <div className="flex items-center gap-2">
-              <span className="text-xl">👔</span>
-              <span className="font-semibold text-sm">
-                Ảnh nền áo
-              </span>
-              <Lock size={14} className="ml-auto text-gray-500" />
-            </div>
-            <div className="text-xs text-gray-600 mt-1">
-              Khu vực: {getSideLabel(currentSide)} ({decorations.length} hình)
-            </div>
-          </div>
+          <h2 className="mb-3 text-sm font-semibold">Các lớp trên {getSideLabel(currentSide).toLowerCase()}</h2>
 
           <div className="space-y-2 mb-4">
             {[...decorations].reverse().map((dec, reversedIndex) => {
@@ -934,17 +962,17 @@ export default function TShirtDesigner({
                   key={dec.id}
                   className={`p-2 border-2 rounded flex items-center gap-2 cursor-pointer transition ${
                     selectedId === dec.id
-                      ? "bg-blue-100 border-blue-500 shadow"
+                      ? "border-primary bg-primary/5"
                       : "bg-gray-50 hover:bg-gray-100"
                   }`}
                   onClick={() => setSelectedId(dec.id)}
                 >
-                  <span className="text-lg">🖼️</span>
-                  <span className="flex-1 text-sm font-medium truncate">
+                                    <span className="flex-1 text-sm font-medium truncate">
                     {dec.name}
                   </span>
 
                   <button
+                    aria-label="Đưa lên trên" title="Đưa lên trên"
                     onClick={(e) => {
                       e.stopPropagation();
                       moveLayer(dec.id, "up");
@@ -956,6 +984,7 @@ export default function TShirtDesigner({
                   </button>
 
                   <button
+                    aria-label="Đưa xuống dưới" title="Đưa xuống dưới"
                     onClick={(e) => {
                       e.stopPropagation();
                       moveLayer(dec.id, "down");
@@ -967,6 +996,7 @@ export default function TShirtDesigner({
                   </button>
 
                   <button
+                    aria-label="Ẩn hoặc hiện" title="Ẩn hoặc hiện"
                     onClick={(e) => {
                       e.stopPropagation();
                       toggleVisibility(dec.id);
@@ -977,6 +1007,7 @@ export default function TShirtDesigner({
                   </button>
 
                   <button
+                    aria-label="Khoá hoặc mở khoá" title="Khoá hoặc mở khoá"
                     onClick={(e) => {
                       e.stopPropagation();
                       toggleLock(dec.id);
@@ -987,6 +1018,7 @@ export default function TShirtDesigner({
                   </button>
 
                   <button
+                    aria-label="Xoá" title="Xoá"
                     onClick={(e) => {
                       e.stopPropagation();
                       deleteDecoration(dec.id);
@@ -1003,7 +1035,7 @@ export default function TShirtDesigner({
               <div className="text-center py-8 text-gray-400 text-sm">
                 Chưa có hình nào.
                 <br />
-                Tải hình của bạn lên hoặc chọn hình có sẵn.
+                Tải hình, thêm chữ hoặc chọn hình có sẵn.
               </div>
             )}
 
@@ -1011,26 +1043,23 @@ export default function TShirtDesigner({
 
           {selectedDecoration && (
             <div className="border-t-2 pt-4">
-              <h3 className="font-bold mb-3 text-lg">Thuộc tính</h3>
+              <h3 className="mb-3 text-sm font-semibold">Chỉnh hình đang chọn</h3>
 
               <div className="space-y-3">
                 <div>
-                  <label className="text-sm font-semibold block mb-1">
-                    Chiều Rộng: {Math.round(selectedDecoration.width)}px
-                  </label>
+                  <label htmlFor="design-size" className="text-sm font-semibold block mb-1">Cỡ hình</label>
                   <input
+                    id="design-size"
                     type="range"
-                    min="50"
+                    min="30"
                     max="500"
                     value={Math.round(selectedDecoration.width)}
                     onChange={(e) => {
-                      const newWidth = parseInt(e.target.value);
-                      // Only update width, keep height unchanged
+                      // Đổi cỡ giữ nguyên tỉ lệ. Muốn kéo méo thì dùng nút ở cạnh hình.
+                      const width = Number(e.target.value);
                       setDecorations(
                         decorations.map((d) =>
-                          d.id === selectedId
-                            ? ({ ...d, width: newWidth } as Decoration)
-                            : d
+                          d.id === selectedId ? { ...d, width, height: (d.height * width) / d.width } : d
                         )
                       );
                     }}
@@ -1041,32 +1070,7 @@ export default function TShirtDesigner({
 
                 <div>
                   <label className="text-sm font-semibold block mb-1">
-                    Chiều Cao: {Math.round(selectedDecoration.height)}px
-                  </label>
-                  <input
-                    type="range"
-                    min="50"
-                    max="500"
-                    value={Math.round(selectedDecoration.height)}
-                    onChange={(e) => {
-                      const newHeight = parseInt(e.target.value);
-                      // Only update height, keep width unchanged
-                      setDecorations(
-                        decorations.map((d) =>
-                          d.id === selectedId
-                            ? ({ ...d, height: newHeight } as Decoration)
-                            : d
-                        )
-                      );
-                    }}
-                    className="w-full"
-                    disabled={selectedDecoration.locked}
-                  />
-                </div>
-
-                <div>
-                  <label className="text-sm font-semibold block mb-1">
-                    Xoay: {selectedDecoration.rotation}°
+                    Xoay: {Math.round(selectedDecoration.rotation)}°
                   </label>
                   <input
                     type="range"
@@ -1083,7 +1087,7 @@ export default function TShirtDesigner({
 
                 <div>
                   <label className="text-sm font-semibold block mb-1">
-                    Độ Trong Suốt:{" "}
+                    Độ đậm:{" "}
                     {Math.round(selectedDecoration.opacity * 100)}%
                   </label>
                   <input
@@ -1112,7 +1116,7 @@ export default function TShirtDesigner({
                       }
                       disabled={selectedDecoration.locked}
                     />
-                    <span className="text-sm font-semibold">Bóng Đổ</span>
+                    <span className="text-sm font-semibold">Bóng đổ</span>
                   </label>
                 </div>
               </div>

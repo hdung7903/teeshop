@@ -4,11 +4,11 @@ import { User, History, Palette } from "lucide-react"
 
 export default function AccountPage() {
   return (
-    <div className="bg-gradient-to-br from-background via-background to-primary/5">
+    <div className="bg-background">
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto">
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-foreground mb-2">Tài Khoản Của Tôi</h1>
+            <h1 className="text-3xl font-bold text-foreground mb-2">Tài khoản của tôi</h1>
             <p className="text-muted-foreground">Quản lý tài khoản và tùy chọn thiết kế của bạn</p>
           </div>
 
@@ -18,7 +18,7 @@ export default function AccountPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <History className="h-5 w-5 text-primary" />
-                    Lịch Sử Đơn Hàng
+                    Lịch sử đơn hàng
                   </CardTitle>
                   <CardDescription>Xem các đơn hàng trước đây và theo dõi đơn hàng hiện tại</CardDescription>
                 </CardHeader>
@@ -30,7 +30,7 @@ export default function AccountPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Palette className="h-5 w-5 text-primary" />
-                    Thiết Kế Đã Lưu
+                    Thiết kế đã lưu
                   </CardTitle>
                   <CardDescription>Truy cập các thiết kế đã lưu và bản nháp của bạn</CardDescription>
                 </CardHeader>
@@ -42,7 +42,7 @@ export default function AccountPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <User className="h-5 w-5 text-primary" />
-                    Thông Tin Tài Khoản
+                    Thông tin tài khoản
                   </CardTitle>
                   <CardDescription>Cập nhật hồ sơ và thay đổi mật khẩu</CardDescription>
                 </CardHeader>

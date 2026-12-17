@@ -156,7 +156,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="bg-gradient-to-br from-background via-background to-primary/5">
+    <div className="bg-background">
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-6xl mx-auto">
           <div className="mb-8">
@@ -167,7 +167,7 @@ export default function CheckoutPage() {
               ← Quay lại giỏ hàng
             </Link>
             <h1 className="text-3xl font-bold text-foreground mb-2">
-              Thanh Toán
+              Thanh toán
             </h1>
             <p className="text-muted-foreground">
               Hoàn tất đơn hàng của bạn {cartItems.length > 0 && `(${cartItems.reduce((n, i) => n + i.quantity, 0)} sản phẩm) - ${formatCurrency(total, "VND", "vi-VN")}`}
@@ -200,7 +200,7 @@ export default function CheckoutPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Truck className="h-5 w-5" />
-                    Thông Tin Giao Hàng
+                    Thông tin giao hàng
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -381,7 +381,7 @@ export default function CheckoutPage() {
               {/* Voucher */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Mã Giảm Giá</CardTitle>
+                  <CardTitle>Mã giảm giá</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="grid grid-cols-3 gap-2">
@@ -432,7 +432,7 @@ export default function CheckoutPage() {
               {/* Payment Method */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Phương Thức Thanh Toán</CardTitle>
+                  <CardTitle>Phương thức thanh toán</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <RadioGroup
@@ -461,7 +461,7 @@ export default function CheckoutPage() {
             <div>
               <Card>
                 <CardHeader>
-                  <CardTitle>Tóm Tắt Đơn Hàng</CardTitle>
+                  <CardTitle>Tóm tắt đơn hàng</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {/* Order Items */}
@@ -537,7 +537,7 @@ export default function CheckoutPage() {
                         Đang xử lý...
                       </>
                     ) : (
-                      "Hoàn Tất Đơn Hàng"
+                      "Hoàn tất đơn hàng"
                     )}
                   </Button>
                 </CardContent>

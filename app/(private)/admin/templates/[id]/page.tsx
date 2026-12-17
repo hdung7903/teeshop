@@ -80,7 +80,7 @@ export default function Page() {
                 <p className="text-sm text-muted-foreground">Có thể template đã bị xóa hoặc ID không hợp lệ.</p>
               </div>
               <Button asChild size="sm" variant="outline">
-                <a href="/admin/templates">Quay lại danh sách</a>
+                <a href="/admin/products">Quay lại danh sách</a>
               </Button>
             </div>
           )}

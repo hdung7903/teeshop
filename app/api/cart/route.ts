@@ -1,19 +1,20 @@
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm"
 import { z } from "zod"
+import { variantImage } from "@/server/catalog"
 import { badRequest, route } from "@/server/http"
 import { expireStaleOrders } from "@/server/orders"
 import { cartItems, designs, products, variants } from "@/server/schema"
 
 export const GET = route("user", async ({ db, user }) => {
   await expireStaleOrders(db)
-  const rows = await db.select({ c: cartItems, v: variants, p: products, d: designs }).from(cartItems)
+  const rows = await db.select({ c: cartItems, v: variants, p: products, d: designs, image: variantImage }).from(cartItems)
     .innerJoin(variants, eq(variants.id, cartItems.variantId))
     .innerJoin(products, eq(products.id, variants.productId))
     .leftJoin(designs, eq(designs.id, cartItems.designId))
     .where(eq(cartItems.userId, user.id)).orderBy(asc(cartItems.createdAt), asc(cartItems.id))
-  return rows.map(({ c, v, p, d }) => ({
+  return rows.map(({ c, v, p, d, image }) => ({
     cartId: c.id, productId: p.id, productName: d ? `${p.name} - ${d.name}` : p.name,
-    productImageUrl: d?.templates[0]?.designImageUrl ?? p.imageUrl,
+    productImageUrl: d?.templates[0]?.designImageUrl ?? image,
     productVariantId: v.id, productVariantSku: v.sku, unitPrice: v.price, stock: v.stock, quantity: c.quantity,
     totalPrice: v.price * c.quantity, productDesignId: c.designId,
     variantOptions: Object.entries(v.optionValues).map(([optionName, optionValue]) => ({ optionName, optionValue })),

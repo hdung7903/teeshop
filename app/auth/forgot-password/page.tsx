@@ -2,13 +2,13 @@ import Link from "next/link"
 import { ForgotPasswordForm } from "@/components/auth/forgot-password-form"
 
 export const metadata = {
-  title: "Đặt lại mật khẩu - TEECRAFT",
+  title: "Đặt lại mật khẩu",
   description: "Đặt lại mật khẩu tài khoản TEECRAFT của bạn",
 }
 
 export default function ForgotPasswordPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background to-muted px-4">
+    <div className="min-h-screen flex items-center justify-center bg-muted/40 px-4">
       <div className="w-full max-w-md">
         <div className="bg-card rounded-lg shadow-lg border p-8">
           <div className="text-center mb-8">

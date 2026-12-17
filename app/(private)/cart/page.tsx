@@ -27,21 +27,12 @@ export default function CartPage() {
     dispatch(fetchCartItems())
   }, [dispatch])
 
-  // Preserve selected items when cart updates (to prevent estimate reset)
+  // Sản phẩm mới thấy lần đầu được chọn sẵn; món khách đã bỏ chọn thì giữ nguyên.
+  const seenItems = useRef(new Set<string>())
   useEffect(() => {
-    if (cartItems.length > 0) {
-      // Keep only the selected items that still exist in the cart
-      const validSelectedItems = new Set(
-        Array.from(selectedItems).filter(itemId => 
-          cartItems.some(item => item.id === itemId)
-        )
-      )
-      
-      // If some selected items were removed, update the selection
-      if (validSelectedItems.size !== selectedItems.size) {
-        setSelectedItems(validSelectedItems)
-      }
-    }
+    const fresh = cartItems.filter((i) => !seenItems.current.has(i.id) && i.stock > 0 && i.quantity > 0).map((i) => i.id)
+    cartItems.forEach((i) => seenItems.current.add(i.id))
+    setSelectedItems((prev) => new Set([...prev, ...fresh].filter((id) => cartItems.some((i) => i.id === id))))
   }, [cartItems])
 
   const handleSelectAll = (checked: boolean) => {
@@ -159,11 +150,11 @@ export default function CartPage() {
   } 
 
   return (
-    <div className="bg-gradient-to-br from-background via-background to-primary/5">
+    <div className="bg-background">
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-6xl mx-auto">
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-foreground mb-2">Giỏ Hàng</h1>
+            <h1 className="text-3xl font-bold text-foreground mb-2">Giỏ hàng</h1>
             <p className="text-muted-foreground">
               {totalQuantity} sản phẩm trong giỏ hàng của bạn
               {cartItems.length > 1 && (
@@ -208,7 +199,7 @@ export default function CartPage() {
               {/* Cart Items */}
               <div className="lg:col-span-2 space-y-4">
                 {/* Select All Card */}
-                <Card className="bg-muted/50">
+                <Card className="bg-muted/50 py-0">
                   <CardContent className="p-4">
                     <div className="flex items-center gap-3">
                       <Checkbox
@@ -236,10 +227,10 @@ export default function CartPage() {
                   return (
                   <Card 
                     key={item.id} 
-                    className={`${selectedItems.has(item.id) ? 'border-green-500 border-2' : ''} ${isOutOfStock ? 'opacity-60' : ''}`}
+                    className={`py-0 ${selectedItems.has(item.id) ? 'border-primary' : ''} ${isOutOfStock ? 'opacity-60' : ''}`}
                   >
-                    <CardContent className="p-6">
-                      <div className="flex gap-4">
+                    <CardContent className="p-4 sm:p-6">
+                      <div className="flex gap-3 sm:gap-4">
                         <Checkbox
                           id={`item-${item.id}`}
                           checked={selectedItems.has(item.id)}
@@ -250,10 +241,10 @@ export default function CartPage() {
                         <img
                           src={item.image || "/placeholder.svg"}
                           alt={item.name}
-                          className="w-20 h-20 rounded-lg object-cover"
+                          className="h-20 w-20 shrink-0 rounded-lg object-cover"
                         />
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2" style={{ justifyContent: 'space-between' }}>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
                             <h3 className="font-semibold text-lg">{item.name}</h3>
                             {item.productDesignId && (
                               <Button
@@ -272,42 +263,45 @@ export default function CartPage() {
                           </p>
                           {isOutOfStock ? (
                             <p className="text-xs text-red-500 font-semibold mt-1">
-                              ⚠️ Sản phẩm này đã hết hàng
+                              Sản phẩm này đã hết hàng
                             </p>
                           ) : (
                             <p className="text-xs text-muted-foreground mt-1">
                               Còn lại: {item.stock} sản phẩm
                             </p>
                           )}
-                          <div className="flex items-center justify-between mt-4">
+                          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
                               <Button
                                 variant="outline"
                                 size="icon"
                                 className="h-8 w-8"
+                                aria-label="Bớt một"
                                 disabled={loading || item.quantity <= 1}
                                 onClick={()=>handleUpdateQuantity(item.id, item.quantity - 1)}
                               >
                                 <Minus className="h-4 w-4" />
                               </Button>
-                              <span className="w-12 text-center font-medium">{item.quantity}</span>
+                              <span className="w-8 text-center font-medium">{item.quantity}</span>
                               <Button
                                 variant="outline"
                                 size="icon"
                                 className="h-8 w-8"
+                                aria-label="Thêm một"
                                 disabled={loading || item.quantity >= item.stock}
                                 onClick={()=>handleUpdateQuantity(item.id, item.quantity + 1)}
                               >
                                 <Plus className="h-4 w-4" />
                               </Button>
                             </div>
-                            <div className="flex items-center gap-4">
-                              <span className="text-xl font-bold text-primary">
+                            <div className="flex items-center gap-2 sm:gap-4">
+                              <span className="text-lg font-bold text-primary">
                                 {formatCurrency(item.price * item.quantity, 'VND', 'vi-VN')}
                               </span>
                               <Button 
                                 variant="ghost" 
                                 size="icon" 
+                                aria-label={`Xoá ${item.name} khỏi giỏ`}
                                 onClick={() => handleRemoveItem(item.id)}
                                 disabled={loading}
                               >
@@ -327,7 +321,7 @@ export default function CartPage() {
               <div>
                 <Card className="sticky top-4">
                   <CardHeader>
-                    <CardTitle>Tóm Tắt Đơn Hàng</CardTitle>
+                    <CardTitle>Tóm tắt đơn hàng</CardTitle>
                     <p className="text-sm text-muted-foreground mt-2">
                       {selectedItemsCount > 0 ? (
                         <span className="text-green-600 font-medium">

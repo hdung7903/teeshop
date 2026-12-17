@@ -119,20 +119,12 @@ export default function ProfilePage() {
     }
   }
   return (
-    <div className="bg-gradient-to-br from-background via-background to-primary/5">
+    <div className="bg-background">
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto">
           <div className="mb-8">
-            <Link href="/account" className="text-primary hover:underline mb-4 inline-block flex items-center gap-2">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-              Quay lại tài khoản
-            </Link>
-            <div className="text-center">
-              <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-2">Thông Tin Tài Khoản</h1>
-              <p className="text-muted-foreground text-base sm:text-lg">Cập nhật hồ sơ và cài đặt tài khoản của bạn</p>
-            </div>
+            <Link href="/account" className="mb-4 inline-block text-primary hover:underline">← Quay lại tài khoản</Link>
+            <h1 className="text-3xl font-bold">Thông tin tài khoản</h1>
           </div>
 
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
@@ -141,14 +133,14 @@ export default function ProfilePage() {
               <CardHeader className="border-b bg-muted/40 py-5 rounded-t-lg">
                 <CardTitle className="flex items-center gap-2 text-xl">
                   <User className="h-6 w-6 text-primary" />
-                  Thông Tin Hồ Sơ
+                  Thông tin hồ sơ
                 </CardTitle>
                 <CardDescription className="text-base">Cập nhật thông tin cá nhân của bạn</CardDescription>
               </CardHeader>
               <CardContent className="p-6">
                 <form onSubmit={handleProfileSubmit} className="space-y-4">
                   <div>
-                    <Label htmlFor="fullName" className="text-sm font-medium">Họ và Tên *</Label>
+                    <Label htmlFor="fullName" className="text-sm font-medium">Họ và tên *</Label>
                     <Input 
                       id="fullName" 
                       value={profileData.fullName}
@@ -174,7 +166,7 @@ export default function ProfilePage() {
                   </div>
                   
                   <div>
-                    <Label htmlFor="phone" className="text-sm font-medium">Số Điện Thoại</Label>
+                    <Label htmlFor="phone" className="text-sm font-medium">Số điện thoại</Label>
                     <Input 
                       id="phone" 
                       type="tel" 
@@ -186,7 +178,7 @@ export default function ProfilePage() {
                   </div>
                   
                   <div>
-                    <Label htmlFor="bio" className="text-sm font-medium">Giới Thiệu</Label>
+                    <Label htmlFor="bio" className="text-sm font-medium">Giới thiệu</Label>
                     <Textarea 
                       id="bio" 
                       value={profileData.bio}
@@ -198,12 +190,12 @@ export default function ProfilePage() {
                   </div>
                   
                   {profileMessage && (
-                    <Alert className={profileMessage.type === 'success' ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'}>
+                    <Alert className={profileMessage.type === 'success' ? 'block border-green-200 bg-green-50' : 'block border-red-200 bg-red-50'}>
                       <div className="flex items-center gap-2">
                         {profileMessage.type === 'success' ? (
-                          <CheckCircle className="h-4 w-4 text-primary" />
+                          <CheckCircle className="h-4 w-4 shrink-0 text-primary" />
                         ) : (
-                          <AlertCircle className="h-4 w-4 text-red-600" />
+                          <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />
                         )}
                         <AlertDescription className={profileMessage.type === 'success' ? 'text-green-800' : 'text-red-800'}>
                           {profileMessage.text}
@@ -218,7 +210,7 @@ export default function ProfilePage() {
                     ) : (
                       <Save className="h-4 w-4" />
                     )}
-                    {isLoading ? "Đang lưu..." : "Lưu Thay Đổi"}
+                    {isLoading ? "Đang lưu..." : "Lưu thay đổi"}
                   </Button>
                 </form>
               </CardContent>
@@ -229,14 +221,14 @@ export default function ProfilePage() {
               <CardHeader className="border-b bg-muted/40 py-5 rounded-t-lg">
                 <CardTitle className="flex items-center gap-2 text-xl">
                   <Lock className="h-6 w-6 text-primary" />
-                  Đổi Mật Khẩu
+                  Đổi mật khẩu
                 </CardTitle>
                 <CardDescription className="text-base">Cập nhật mật khẩu tài khoản của bạn</CardDescription>
               </CardHeader>
               <CardContent className="p-6">
                 <form onSubmit={handlePasswordSubmit} className="space-y-4">
                   <div>
-                    <Label htmlFor="currentPassword" className="text-sm font-medium">Mật Khẩu Hiện Tại *</Label>
+                    <Label htmlFor="currentPassword" className="text-sm font-medium">Mật khẩu hiện tại *</Label>
                     <div className="relative mt-1">
                       <Input 
                         id="currentPassword" 
@@ -259,7 +251,7 @@ export default function ProfilePage() {
                   </div>
                   
                   <div>
-                    <Label htmlFor="newPassword" className="text-sm font-medium">Mật Khẩu Mới *</Label>
+                    <Label htmlFor="newPassword" className="text-sm font-medium">Mật khẩu mới *</Label>
                     <div className="relative mt-1">
                       <Input 
                         id="newPassword" 
@@ -284,7 +276,7 @@ export default function ProfilePage() {
                   </div>
                   
                   <div>
-                    <Label htmlFor="confirmPassword" className="text-sm font-medium">Xác Nhận Mật Khẩu Mới *</Label>
+                    <Label htmlFor="confirmPassword" className="text-sm font-medium">Xác nhận mật khẩu mới *</Label>
                     <div className="relative mt-1">
                       <Input 
                         id="confirmPassword" 
@@ -307,12 +299,12 @@ export default function ProfilePage() {
                   </div>
                   
                   {passwordMessage && (
-                    <Alert className={passwordMessage.type === 'success' ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'}>
+                    <Alert className={passwordMessage.type === 'success' ? 'block border-green-200 bg-green-50' : 'block border-red-200 bg-red-50'}>
                       <div className="flex items-center gap-2">
                         {passwordMessage.type === 'success' ? (
-                          <CheckCircle className="h-4 w-4 text-primary" />
+                          <CheckCircle className="h-4 w-4 shrink-0 text-primary" />
                         ) : (
-                          <AlertCircle className="h-4 w-4 text-red-600" />
+                          <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />
                         )}
                         <AlertDescription className={passwordMessage.type === 'success' ? 'text-green-800' : 'text-red-800'}>
                           {passwordMessage.text}
@@ -327,7 +319,7 @@ export default function ProfilePage() {
                     ) : (
                       <Lock className="h-4 w-4" />
                     )}
-                    {isPasswordLoading ? "Đang cập nhật..." : "Cập Nhật Mật Khẩu"}
+                    {isPasswordLoading ? "Đang cập nhật..." : "Cập nhật mật khẩu"}
                   </Button>
                 </form>
               </CardContent>

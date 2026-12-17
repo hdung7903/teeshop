@@ -127,7 +127,7 @@ export default function Page() {
                 }}
                 className="md:max-w-sm"
               />
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Select
                   value={isActiveFilter}
                   onValueChange={(v) => {

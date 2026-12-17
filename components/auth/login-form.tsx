@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Eye, EyeOff, Loader2 } from "lucide-react"
 import { useAppDispatch, useAppSelector } from "@/redux/hooks"
+import { demoAccount } from "@/lib/site"
 import { loginUser, clearError } from "@/redux/authSlice"
 
 const loginSchema = z.object({
@@ -51,7 +52,7 @@ export function LoginForm() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <div className="flex justify-center">
-        <Image src="/branch.png" alt="TEECRAFT" width={120} height={120} priority />
+        <Image src="/branch.png" alt="TEECRAFT" width={64} height={64} priority />
       </div>
       {error && (
         <Alert variant="destructive">
@@ -86,6 +87,7 @@ export function LoginForm() {
             variant="ghost"
             size="sm"
             className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+            aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
             onClick={() => setShowPassword(!showPassword)}
           >
             {showPassword ? (
@@ -108,6 +110,9 @@ export function LoginForm() {
         ) : (
           "Đăng nhập"
         )}
+      </Button>
+      <Button type="button" variant="outline" className="w-full" disabled={isLoading} onClick={() => onSubmit(demoAccount)}>
+        Dùng thử bằng tài khoản demo
       </Button>
     </form>
   )

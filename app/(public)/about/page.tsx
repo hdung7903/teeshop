@@ -6,9 +6,8 @@ import { Button } from "@/components/ui/button"
 import { site } from "@/lib/site"
 
 export const metadata: Metadata = {
-  title: "Về Chúng Tôi - TEECRAFT",
+  title: "Về chúng tôi",
   description: "TEECRAFT là cửa hàng thời trang trực tuyến với quần áo mặc hằng ngày cho nam nữ và dịch vụ in áo thun theo yêu cầu từ 1 chiếc.",
-  keywords: "TEECRAFT, thời trang, quần áo, in áo thun, in áo theo yêu cầu, cửa hàng quần áo Việt Nam",
 }
 
 const contacts = [

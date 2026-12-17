@@ -50,9 +50,9 @@ export function LoginRequiredPopover({ children, action = "thêm vào giỏ hàn
             <LogIn className="h-6 w-6 text-primary" />
           </div>
           <div className="text-center space-y-2">
-            <h3 className="font-semibold text-lg">Yêu Cầu Đăng Nhập</h3>
+            <h3 className="font-semibold text-lg">Bạn chưa đăng nhập</h3>
             <p className="text-sm text-muted-foreground">
-              Bạn cần đăng nhập để {action}. Vui lòng đăng nhập để tiếp tục.
+              Đăng nhập để {action}.
             </p>
           </div>
           <div className="flex gap-2 w-full">
@@ -62,7 +62,7 @@ export function LoginRequiredPopover({ children, action = "thêm vào giỏ hàn
             <Link href={open ? loginUrl() : "/auth/login"} className="flex-1">
               <Button className="w-full">
                 <LogIn className="h-4 w-4 mr-2" />
-                Đăng Nhập
+                Đăng nhập
               </Button>
             </Link>
           </div>

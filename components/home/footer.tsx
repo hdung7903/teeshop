@@ -37,47 +37,42 @@ export function Footer() {
           </div>
 
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-foreground">{"Sản Phẩm"}</h3>
+            <h3 className="text-lg font-semibold text-foreground">{"Sản phẩm"}</h3>
             <ul className="space-y-2 text-muted-foreground">
               <li>
                 <a href="/design" className="hover:text-primary transition-colors">
-                  {"In Áo Theo Yêu Cầu"}
+                  {"In áo theo yêu cầu"}
                 </a>
               </li>
               <li>
                 <a href="/products" className="hover:text-primary transition-colors">
-                  {"Danh Mục Sản Phẩm"}
+                  {"Danh mục sản phẩm"}
                 </a>
               </li>
               <li>
                 <a href="/cart" className="hover:text-primary transition-colors">
-                  {"Giỏ Hàng"}
+                  {"Giỏ hàng"}
                 </a>
               </li>
             </ul>
           </div>
 
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-foreground">{"Hỗ Trợ"}</h3>
+            <h3 className="text-lg font-semibold text-foreground">{"Hỗ trợ"}</h3>
             <ul className="space-y-2 text-muted-foreground">
               <li>
                 <a href="/contact" className="hover:text-primary transition-colors">
-                  {"Liên Hệ"}
+                  {"Liên hệ"}
                 </a>
               </li>
               <li>
                 <a href="/about" className="hover:text-primary transition-colors">
-                  {"Giới Thiệu"}
+                  {"Giới thiệu"}
                 </a>
               </li>
               <li>
                 <a href="/account" className="hover:text-primary transition-colors">
-                  {"Tài Khoản"}
-                </a>
-              </li>
-              <li>
-                <a href="/auth/login" className="hover:text-primary transition-colors">
-                  {"Đăng Nhập"}
+                  {"Tài khoản"}
                 </a>
               </li>
             </ul>

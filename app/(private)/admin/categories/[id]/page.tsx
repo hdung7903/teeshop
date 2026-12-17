@@ -266,7 +266,7 @@ export default function Page({ params }: PageProps) {
                         Bạn có chắc chắn muốn xóa danh mục "{category.name}"? Hành động này không thể hoàn tác.
                         {getSubcategoriesCount() > 0 && (
                           <span className="block mt-2 text-destructive">
-                            ⚠️ Danh mục này có {getSubcategoriesCount()} danh mục con. Tất cả danh mục con cũng sẽ bị xóa.
+                            Danh mục này có {getSubcategoriesCount()} danh mục con, hãy xoá danh mục con trước.
                           </span>
                         )}
                       </AlertDialogDescription>

@@ -5,6 +5,13 @@ import { badRequest, notFound } from "./http"
 import { toSearchText } from "./pricing"
 import { cartItems, categories, optionValues, productOptions, products, templates, variants, users } from "./schema"
 
+/** Ảnh của đúng phân loại khách chọn (áo đen thì ảnh áo đen). Câu truy vấn phải có sẵn `variants` và `products`. */
+export const variantImage = sql<string>`coalesce((
+  select ov.images->>0 from option_values ov join product_options po on po.id = ov.option_id
+  where po.product_id = ${variants.productId} and ov.value = ${variants.optionValues}->>po.name and jsonb_array_length(ov.images) > 0
+  order by po.position limit 1
+), ${products.imageUrl})`
+
 // ---------- Danh mục ----------
 export type CategoryNode = { id: string; name: string; parentCategoryId: string | null; subCategories: CategoryNode[] }
 

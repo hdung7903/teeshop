@@ -3,13 +3,13 @@ import Link from "next/link"
 import { RegisterForm } from "@/components/auth/register-form"
 
 export const metadata: Metadata = {
-  title: "Đăng ký - TEECRAFT",
+  title: "Đăng ký",
   description: "Tạo tài khoản TEECRAFT của bạn",
 }
 
 export default function RegisterPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background to-muted px-4">
+    <div className="min-h-screen flex items-center justify-center bg-muted/40 px-4">
       <div className="w-full max-w-md">
         <div className="bg-card rounded-lg shadow-lg border p-8">
           <div className="text-center mb-8">

@@ -170,9 +170,9 @@ export default function SampleImagesPage() {
           </div>
         </header>
         <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h1 className="text-xl font-semibold">Quản lý ảnh mẫu</h1>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {selectionMode ? (
                 <>
                   <Button variant="outline" onClick={exitSelectionMode}>

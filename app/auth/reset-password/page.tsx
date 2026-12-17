@@ -1,13 +1,13 @@
 import { ResetPasswordForm } from "@/components/auth/reset-password-form"
 
 export const metadata = {
-  title: "Đặt mật khẩu mới - TEECRAFT",
+  title: "Đặt mật khẩu mới",
   description: "Nhập mã được gửi đến email của bạn để đặt mật khẩu mới",
 }
 
 export default function ResetPasswordPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background to-muted px-4">
+    <div className="min-h-screen flex items-center justify-center bg-muted/40 px-4">
       <div className="w-full max-w-md">
         <div className="bg-card rounded-lg shadow-lg border p-8">
           <div className="text-center mb-8">

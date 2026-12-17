@@ -163,7 +163,7 @@ export default function SavedDesignsPage() {
   const canNext = pageNumber < totalPages
 
   return (
-    <div className="bg-gradient-to-br from-background via-background to-primary/5">
+    <div className="bg-background">
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-6xl mx-auto">
           <div className="mb-8">
@@ -172,7 +172,7 @@ export default function SavedDesignsPage() {
             </Link>
             <div className="flex items-center justify-between gap-4 mb-6">
               <div>
-                <h1 className="text-3xl font-bold text-foreground mb-2">Thiết Kế Của Tôi</h1>
+                <h1 className="text-3xl font-bold text-foreground mb-2">Thiết kế của tôi</h1>
                 <p className="text-muted-foreground">
                   Quản lý các thiết kế đã tạo và lưu ({totalCount} thiết kế)
                 </p>
@@ -180,7 +180,7 @@ export default function SavedDesignsPage() {
               <Link href="/design">
                 <Button className="flex items-center gap-2">
                   <Plus className="h-4 w-4" />
-                  Tạo Thiết Kế Mới
+                  Tạo thiết kế mới
                 </Button>
               </Link>
             </div>
@@ -197,7 +197,7 @@ export default function SavedDesignsPage() {
                 />
               </div>
               <Button type="submit" variant="outline">
-                Tìm Kiếm
+                Tìm kiếm
               </Button>
             </form>
           </div>
@@ -235,7 +235,7 @@ export default function SavedDesignsPage() {
               <Link href="/design">
                 <Button>
                   <Plus className="h-4 w-4 mr-2" />
-                  Tạo Thiết Kế Đầu Tiên
+                  Tạo thiết kế đầu tiên
                 </Button>
               </Link>
             </div>

@@ -206,3 +206,38 @@ test("khoá tài khoản thì phiên cũ hết hiệu lực", async () => {
   const me = (await admin("me")).data.id
   assert.equal((await admin(`admin/users/${me}`, "PATCH", { role: "User" })).status, 400)
 })
+
+test("tài khoản demo dùng chung không đổi được mật khẩu và hồ sơ", async () => {
+  const demo = await login("khach@teecraft.local")
+  assert.equal((await demo("auth/change-password", "POST", { currentPassword: PASSWORD, newPassword: "matkhaumoi1" })).status, 403)
+  assert.equal((await demo("me", "PATCH", { fullName: "Tên Phá" })).status, 403)
+  await login("khach@teecraft.local")
+})
+
+test("trang sản phẩm có sẵn nội dung cho máy tìm kiếm, sản phẩm lạ trả 404", async () => {
+  const page = (path: string) => fetch(`http://localhost:${PORT}${path}`)
+  const { data } = await client()("products?PageSize=1")
+  const { productId, name } = data.items[0]
+  const html = await (await page(`/products/${productId}`)).text()
+  assert.ok(html.includes(`<title>${name} - TEECRAFT</title>`))
+  assert.ok(html.includes("Thêm vào giỏ hàng"))
+  assert.ok((await (await page("/products?q=hoodie")).text()).includes("Áo hoodie nỉ bông"))
+  for (const path of ["/products/khong-co", "/products/00000000-0000-4000-8000-000000000000"]) assert.equal((await page(path)).status, 404, path)
+  assert.equal((await page("/products?category=xx&price=xx&page=-5&sort=xx")).status, 200)
+  assert.ok((await (await page("/sitemap.xml")).text()).includes(productId))
+})
+
+test("giỏ hàng và đơn hàng dùng ảnh của đúng màu đã chọn", async () => {
+  const user = await login("khach@teecraft.local")
+  const list = (await client()("products?PageSize=30")).data.items
+  const { productId } = list.find((p: any) => p.name === "Áo thun cotton basic")
+  const product = (await client()(`products/${productId}`)).data
+  const black = product.options.find((o: any) => o.name === "COLOR").values.find((v: any) => v.value === "Đen").images[0]
+  assert.notEqual(black, product.imageUrl)
+  const variant = product.variants.find((v: any) => v.optionValues.COLOR === "Đen" && v.stock > 0)
+  const added = await user("cart", "POST", { productVariantId: variant.variantId, productDesignId: null, quantity: 1 })
+  const line = (await user("cart")).data.find((c: any) => c.cartId === added.data)
+  assert.equal(line.productImageUrl, black)
+  const order = await user("orders", "POST", { ...SHIPPING, paymentMethod: "COD", orderItems: [{ productVariantId: variant.variantId, quantity: 1 }] })
+  assert.ok(JSON.stringify((await user("orders?PageSize=1")).data).includes(black), JSON.stringify(order))
+})

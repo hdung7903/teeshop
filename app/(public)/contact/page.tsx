@@ -4,9 +4,8 @@ import { ContactForm } from "@/components/contact-form"
 import { site } from "@/lib/site"
 
 export const metadata: Metadata = {
-  title: "Liên Hệ - TEECRAFT",
+  title: "Liên hệ",
   description: "Liên hệ TEECRAFT để được hỗ trợ về đơn hàng, size, đổi trả và in áo theo yêu cầu.",
-  keywords: "TEECRAFT, liên hệ, hỗ trợ khách hàng, đơn hàng, đổi trả, in áo theo yêu cầu",
 }
 
 const info = [
