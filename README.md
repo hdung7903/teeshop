@@ -60,11 +60,11 @@ Các biến môi trường nằm trong [.env.example](.env.example).
 **Coolify** (web + PostgreSQL trong cùng `docker-compose.yml`):
 
 1. Tạo resource từ repo này, Build Pack chọn **Docker Compose**.
-2. Ở **Environment Variables**, đặt `ADMIN_PASSWORD` và `NEXT_PUBLIC_BASE_URL` (ví dụ `https://shop.example.com`). Mật khẩu database do Coolify tự sinh.
+2. Ở **Environment Variables**, đặt `NEXT_PUBLIC_BASE_URL` (ví dụ `https://shop.example.com`). Mật khẩu database và mật khẩu admin do Coolify tự sinh; xem mật khẩu admin ở biến `SERVICE_PASSWORD_ADMIN`.
 3. Ở **Domains** của service `web`, điền domain kèm cổng trong container: `https://shop.example.com:3000`.
 4. Deploy. Lần đầu app tự tạo bảng và nạp dữ liệu mẫu. Dữ liệu nằm trong volume `db`, deploy lại không mất.
 
-Domain chỉ có `http` thì phải đặt thêm `INSECURE_COOKIES=true`, nếu không sẽ không đăng nhập được. `ADMIN_PASSWORD` chỉ có tác dụng ở lần nạp dữ liệu đầu tiên.
+Domain chỉ có `http` thì phải đặt thêm `INSECURE_COOKIES=true`, nếu không sẽ không đăng nhập được. Mật khẩu admin chỉ được áp dụng ở lần nạp dữ liệu đầu tiên, đổi biến sau đó không có tác dụng.
 
 **Thanh toán demo:** không cần đăng ký dịch vụ nào. Mặc định trang chuyển khoản có nút giả lập khách đã trả tiền, không có tiền thật nào được chuyển.
 

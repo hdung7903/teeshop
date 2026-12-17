@@ -1,4 +1,4 @@
-# Dành cho Coolify (Build Pack: Docker Compose). Coolify tự sinh SERVICE_PASSWORD_DB,
+# Dành cho Coolify (Build Pack: Docker Compose). Coolify tự sinh SERVICE_PASSWORD_DB và SERVICE_PASSWORD_ADMIN,
 # gắn domain vào cổng 3000 và đưa các biến khai báo trên giao diện vào container.
 services:
   web:
@@ -14,7 +14,7 @@ services:
       SERVICE_URL_WEB_3000: /
       DATABASE_URL: postgres://teecraft:${SERVICE_PASSWORD_DB}@db:5432/teecraft
       AUTO_MIGRATE: "true"
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+      ADMIN_PASSWORD: ${SERVICE_PASSWORD_ADMIN}
       INSECURE_COOKIES: ${INSECURE_COOKIES:-false}
 
   db:
